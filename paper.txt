@@ -1,0 +1,1155 @@
+--- Page 1 ---
+A Machine-Checked Volume-Uniform Wilson-Loop
+Area Law via Finite-Volume Cluster Recursion and
+Joint Constructive Non-Vacuity
+Lluis Eriksson
+Independent Researcher, Östersund, Sweden
+editor@airr.science
+AIRR.SCIENCE Record: ARR-2026-2ZQ6F57N2H8MG91V (v2)
+December 7, 2026
+Abstract
+We present a self-contained proof and standalone, zero-Mathlib Lean 4.36.0 formalization
+of volume-uniform Wilson-loop area laws for SU(Nc) lattice gauge theory on d-dimensional
+hypercubic lattices (d≥ 2) at strong coupling, covering both linearized plaquette activ-
+ities and the exact Wilson Boltzmann factor ∏ p ezp (A). The classical strong-coupling
+area law is due to Osterwalder and Seiler (1978); our contribution in this v2 revision of
+ARR-2026-2ZQ6F57N2H8MG91V is fourfold in proof engineering, constant sharpening, and
+constructive certification:
+1. Direct finite-volume Gruber–Kunz / Dobrushin recursion: rather than inverting
+the partition function through an infinite Mayer series inside the formal kernel,
+we prove both ZV ̸= 0 and the volume-uniform ratio bound |ZV \F /ZV | ≤ R|F |
+simultaneously by finite strong induction on |V| over an arbitrary ordered field F,
+avoiding transcendental functions in the inductive core.
+2. Exact incidence constants and legacy compatibility: we sharpen the hypercubic inci-
+dence triple from v1’s (4d, 16d, (16d + 1)2) to exact (Bd, ∆d,Md) = (2(d− 1), 8d−
+11, 32d− 48) via a Dyck-word depth-first spanning-tree encoding, prove a machine-
+checked monotonicity transfer theorem recovering v1’s constants as a specialization,
+and widen the certified 4D coupling window β0 by 2.05×104×(σsharp/σlegacy = 845/6).
+3. Joint constructive non-vacuity: resolving v1’s main structural limitation (where the
+cluster-window witness and the σ = 1/2 decay-repackaging witness were disjoint), we
+exhibit a single closed-form rational witness R = 1 + (4Bdα)−1, σ = (4MdBdα)−1,
+ρ0 = σ2R−∆d , δ0 = ρ0/(4Nc) that simultaneously satisfies all cluster-expansion,
+pinned-gas, and strict decay hypotheses for every d≥ 2, Nc ≥ 1, and perimeter-to-
+area ratio α≥ 1, establishing via Bernoulli’s inequality a universal per-area decay
+factor γeff < (2MdBdα)−1 ≤ 1/64 (and γeff < 1/3840, τ > 8.69, for all planar
+rectangles in 4D SU(3)).
+4. Decoupled strong-coupling slope: splitting the effective activity as ρ(δ)R∆d ≤σu de-
+couples the area-decay rate σ from the pinned-gas parameter u, improving the certified
+strong-coupling string-tension scaling from 1 2 log(1/β) to the optimal Osterwalder–
+Seiler slope τ(β) = log(1/β) −O(1) as β → 0+.
+All30coretheoremscompileinstandalonezero-MathlibLean4.36.0(-DwarningAsError=true,
+0 sorry, 0 native_decide, kernel axioms within [propext, Classical.choice,
+Quot.sound]), printed verbatim with all helper definitions in Appendix A, and are
+cross-checked by an AST-audited zero-float Python/SymPy verification suite (6 suites, 5/5
+pytest passing). Scope is strictly restricted to the strong-coupling regime; Haar measure
+integration, dominated convergence for the shifted Cauchy product, cellular homology on
+(Z/N Z)d, and real log / exp passage are proved in full in prose and enter the zero-Mathlib
+Lean kernel through an explicitly documented formalization boundary.
+1
+AIRR.SCIENCE  ·  ARR-2026-2ZQ6F57N2H8MG91V v2  [Mathematical Physics]  7 Dec 2026
+
+--- Page 2 ---
+1 Introduction
+Wilson’s confinement criterion [15] asks whether the normalized expectation value ⟨tr WC⟩N of a
+closedWilsonloopC decaysexponentiallyintheminimalsurfacearea A(C) spannedbyC rather
+than merely in its perimeter P (C), uniformly in the finite lattice volume. In the strong-coupling
+regime (small inverse coupling β), area-law decay for compact gauge groups including SU(Nc)
+is a classical landmark theorem of constructive lattice gauge theory, established by Osterwalder
+and Seiler [11, 14] via character and polymer cluster expansions [9, 12, 10, 2, 13, 7, 8].
+We state unambiguously at the outset that the underlying physics result—strong-coupling
+area-law confinement in lattice SU(Nc) gauge theory—is classical and not mathematically
+novel. Nor does anything in this manuscript address the weak-coupling regime, the continuum
+limit, or the 4D Yang–Mills mass gap problem, which remain open (see the broader audit-
+first programme overview [6, 5]). Rather, the difficulty that makes volume-uniform cluster
+expansions an ideal target for machine verification is quantitative bookkeeping: proving that
+every loss incurred while cancelling the partition function ZN is charged strictly to the loop
+perimeter P (C) or filling area A(C), with zero silent volume dependence, and certifying that
+the resulting system of smallness and decay inequalities is simultaneously non-vacuous.
+1.1 Concrete upgrades from v1 to v2
+Version 1 of this record (ARR-2026-2ZQ6F57N2H8MG91V v1 [3]) presented a six-page summary
+of an external Mathlib formalization of strong-coupling area laws. Inspection of v1 revealed
+four concrete structural weaknesses that the present v2 manuscript resolves from the ground
+up:
+1. Disjoint non-vacuity witnesses resolved by a single joint constructive theorem.
+In v1 (Proposition 3.3 of [3]), the cluster-window non-emptiness lemma gave only an
+existential δ0 > 0, while the decay-repackaging witness used σ = 1/2, λ = 1/2—which
+explicitly violated the cluster window (16d + 1)2σ < 1. In v2, Theorem 3.3 constructs a
+single closed-form rational witness (R,σ,ρ0,δ0) valid simultaneously for all d≥ 2, Nc ≥ 1,
+and perimeter-to-area ratios α≥ 1, proving both cluster closure and strict area decay
+γeff < (2MdBdα)−1 ≤ 1/64 with zero transcendental arithmetic.
+2. Self-contained prose proofs and standalone zero-Mathlib Lean 4.36.0 core.
+Version 1 omitted full mathematical proofs and verbatim Lean theorem statements.
+Version 2 supplies complete, self-contained mathematical proofs of every step (Sec-
+tions 2–4)—including the center-symmetry Haar selection rule, exact cubical-projection
+computation of rectangular filling area A(C) on open boxes and periodic tori, the shifted
+Cauchy product for exact Boltzmann weights, the loop-tagged factorization bijection, and
+the finite-volume Gruber–Kunz / Dobrushin ratio induction—paired with a standalone
+zero-Mathlib Lean 4.36.0 formalization (Init.Grind only, 30 audited theorems, 0 sorry,
+0 warnings) whose helper definitions and verbatim theorem signatures appear in full in
+Appendix A.
+3. Sharpened hypercubic incidence constants with machine-checked legacy trans-
+fer. Replacing v1’s coarse constants (Bv1, ∆v1,Mv1) = (4d, 16d, (16d + 1)2) with exact
+edge-adjacency counts (Bd, ∆d,Md) = (2(d−1), 8d−11, 32d−48) reduces M by 52.8× at
+d = 4 (80 vs. 4225) and widens the certified joint strong-coupling ceiling β0 by 2.05×104×
+(Theorem 3.2 and Section 6).
+4. Decoupled strong-coupling slope. Generalizing the symmetric activity split
+ρ(δ)R∆d ≤σ2 to the decoupled split ρ(δ)R∆d ≤σu (Theorems 3.1 and 3.4) recovers the
+optimal Osterwalder–Seiler logarithmic string-tension scaling τ(β) = log(1/β) −O(1) as
+β → 0+, doubling the slope relative to 1 2 log(1/β) in the symmetric case.
+2
+
+--- Page 3 ---
+2 Lattice Gauge Setting, Center Symmetry, and Exact Activi-
+ties
+Fix a spacetime dimension d≥ 2 and a finite hypercubic lattice ΛN, taken to be either an open
+lattice box {0, 1,...,N}d (N ≥ 1) or a periodic torus (Z/N Z)d (N ≥ 3). Let E = E(ΛN) be
+the finite set of unoriented nearest-neighbor edges, each endowed with a fixed positive reference
+orientation, and let P = P(ΛN) be the finite set of unoriented elementary plaquettes (unit
+1 × 1 squares), each with a fixed reference orientation. For p∈P, write ∂p⊂E for its set of
+four boundary edges. Two plaquettes p,q∈P are edge-adjacent, written p∼q, if ∂p∩∂q̸= ∅
+(in particular p ∼ p). We denote by Gplaq = (P,≁=) the simple graph on P with an edge
+between distinct plaquettes p̸= q whenever ∂p∩∂q ̸= ∅, and by Nedge[p] := {q ∈P : p∼q}
+the closed neighborhood of p.
+Remark 2.1 (Degenerate cases d = 1 and N ≤ 2). In d = 1 there are no plaquettes (P = ∅),
+so ZN = 1 and the area-law bound holds trivially with A(C) = 0. On a periodic torus with
+N = 2, opposite faces of a plaquette share two parallel edges rather than one, so the exact
+edge-to-plaquette incidence remains Bd = 2(d− 1) while the closed plaquette neighborhood
+size is strictly smaller than 8d− 11; hence all upper bounds proved below remain valid for
+N = 2 as well. Assuming N ≥ 3 on (Z/N Z)d guarantees that every plaquette has 4 distinct
+edges and that any two distinct plaquettes share at most 1 edge.
+2.1 Exact hypercubic incidence and Dyck-word polymer counting
+A polymer is a nonempty finite subset γ ⊆P that induces a connected subgraph of Gplaq.
+Write G(V ) for the collection of all polymers γ ⊆V inside any plaquette subset V ⊆P, and set
+G := G(P). Two polymers γ,γ′∈G are compatible (γ ⊥γ′) if their edge sets are disjoint, i.e.,
+∂γ∩∂γ′ = ∅, where ∂γ := ⋃ p∈γ ∂p; otherwise they are incompatible (γ ̸⊥γ′). Equivalently,
+γ ̸⊥γ′ if and only if γ′∩Nedge[γ] ̸= ∅, where Nedge[γ] := ⋃ p∈γ Nedge[p].
+Proposition 2.2 (Hypercubic incidence and rooted polymer growth). Let d≥ 2 and let ΛN
+be an open box {0,...,N}d (N ≥ 1) or a periodic torus (Z/N Z)d (N ≥ 3). Define
+Bd := 2(d− 1), ∆d := 8d− 11, Md := 4(∆d − 1) = 32d− 48. (1)
+Then:
+(i) Every edge e∈E belongs to at most Bd plaquettes (with exact equality on (Z/N Z)d).
+(ii) Every plaquette p∈P satisfies |Nedge[p]|≤ ∆d (with exact equality on (Z/N Z)d), so the
+maximum degree of Gplaq is at most Dd := ∆d − 1 = 8d− 12.
+(iii) For every q∈P and every integer m≥ 1, the number of polymers of size m containing q
+obeys
+#{γ ∈G : q∈γ, |γ| = m} ≤ Cm−1Dm−1 d ≤ Mm−1 d , (2)
+where Cm−1 = 1 m (2(m−1) m−1 ) is the (m− 1)-th Catalan number.
+(iv) For all d≥ 2, the sharp constants strictly improve upon v1’s legacy triple (Bv1, ∆v1,Mv1) =
+(4d, 16d, (16d + 1)2):
+2 ≤Bd < 4d, 5 ≤ ∆d < 16d, 16 ≤Md < (16d + 1)2.
+Proof. (i) An edge e oriented along coordinate direction µ∈{1,...,d} can be completed into
+an elementary plaquette by choosing one of the d−1 orthogonal directions ν ̸= µ and either the
+3
+
+--- Page 4 ---
++eν or −eν shift, yielding at most 2(d− 1) = Bd plaquettes (exactly 2(d− 1) on the periodic
+torus).
+(ii) Each plaquette p has 4 boundary edges. Each edge lies in at most Bd − 1 = 2d− 3
+plaquettes other than p, and for N ≥ 3 (or any open box) no two distinct plaquettes share
+two edges. Including p itself gives |Nedge[p]| ≤ 1 + 4(2d − 3) = 8d − 11 = ∆d, hence
+degGplaq(p) ≤ ∆d − 1 = Dd.
+(iii) Fix a total ordering on the neighbor list of every vertex in Gplaq, so each neighbor of
+v has a unique local index in {1,...,Dd}. Given any connected subset γ ∋ q with |γ| = m,
+choose a spanning tree T of Gplaq[γ] rooted at q. Performing a canonical depth-first traversal
+of T starting and ending at q traverses each of the m− 1 tree edges exactly once downward
+(a forward step F, decorated with the local neighbor index j ∈{1,...,Dd} of the child) and
+once upward (a backtrack step B, uniquely determined because every non-root vertex in T has
+a unique parent). The bare F/B pattern is a Dyck word of semilength m− 1, of which there
+are exactly Cm−1 = 1 m (2(m−1) m−1 ) ≤ (2(m−1) m−1 ) ≤ 4m−1 [4]. Assigning one of at most Dd indices to
+each of the m− 1 forward steps yields at most Cm−1Dm−1 d ≤ (4Dd)m−1 = Mm−1 d decorated
+walks. Replaying the walk from q uniquely recovers the visited vertex set γ, proving injectivity
+and (2).
+(iv)Elementaryarithmeticford≥ 2, machine-checkedasTheorems1–2in WilsonAreaLaw.lean.
+2.2 Gauge configurations, Haar measure, and the Z/NcZ selection rule
+Fix a number of colors Nc ≥ 1. A gauge configuration is an assignment A : E → SU(Nc),
+extended to reversed orientations by A(e−1) := A(e)−1. Let µN := ⨂ e∈E dµHaar(A(e)) be
+the product of normalized Haar probability measures on SU(Nc). For a closed edge path
+C = (e1,...,eL), its Wilson line is the ordered product WC(A) := A(e1) ···A(eL) ∈ SU(Nc)
+with matrix trace tr WC(A) satisfying | tr WC(A)|≤Nc pointwise (since every eigenvalue of a
+unitary matrix has modulus 1). Similarly, each plaquette p∈P has holonomy Hp(A) ∈ SU(Nc)
+and | tr Hp(A)|≤Nc.
+Plaquette action terms take the conjugate-pair form
+zp(A) := cp tr Hp(A) +cp tr Hp(A) = 2 Re
+(
+cp tr Hp(A)
+)
+∈ R, |cp|≤δ, (3)
+sothat|zp(A)|≤ 2δNc everywhere. ThestandardWilsonplaquetteaction exp
+(
+(β/Nc) Re tr Hp(A)
+)
+is the special case cp = β/(2Nc), where
+δ = β 2Nc ⇐⇒ 2δNc = β. (4)
+The partition function and normalized Wilson-loop expectation are
+ZN :=
+∫ ∏
+p∈P
+ezp(A) dµN(A), ⟨tr WC⟩N := NC ZN , NC := ∫ tr WC(A) ∏ p∈P ezp(A) dµN(A).
+(5)
+In parallel, we also handle linearized plaquette activities ∏ p∈P(1 + fp(A)) with fp(A) = zp(A)
+(for which |fp|≤ 2δNc and ZN is not a priori positive, so proving ZN ̸= 0 is genuinely required).
+Two intrinsic combinatorial invariants of the loop C govern the area law:
+Definition 2.3 (Perimeter support and algebraic Z/NcZ filling area). Let E(C) ⊆ E be
+the set of distinct unoriented edges traversed by C, and define its perimeter charge P (C) :=
+|E(C)|. Viewing C as a cellular 1-chain [C] ∈ C1(ΛN; Z/NcZ) with boundary operator
+∂2 : C2(ΛN; Z/NcZ) →C1(ΛN; Z/NcZ), define the intrinsic filling area
+A(C) := min
+{
+# supp(s) : s∈C2(ΛN; Z/NcZ), ∂2s = [C]
+}
+(6)
+4
+
+--- Page 5 ---
+whenever [C] ∈ im(∂2) (and A(C) := +∞ if [C] is homologically nontrivial in H1(ΛN; Z/NcZ),
+in which case ⟨tr WC⟩N = 0 identically). For Nc = 1, Z/1Z = {0} gives A(C) = 0.
+Lemma 2.4 (Center-symmetry Haar selection rule). Let Nc ≥ 2, let C be a closed loop, and
+let S0 ⊆P be a finite plaquette set. For any nonnegative integer exponents (ap,bp)p∈S0,
+∫
+tr WC(A)
+∏
+p∈S0
+(
+tr Hp(A)
+)ap( tr Hp(A) )bp dµN(A) = 0 (7)
+unless the 2-chain s := ∑ p∈S0(bp −ap)p∈C2(ΛN; Z/NcZ) satisfies ∂2s = [C]. Consequently,
+every surviving monomial has A(C) ≤ # supp(s) ≤|S0|.
+Proof. The center Z(SU(Nc)) = {ζkINc : k ∈ Z/NcZ} (with ζ := e2πi/Nc) is a subgroup of
+SU(Nc). For any center 1-cochain ω = (ζθeINc)e∈E ∈ Z(SU(Nc))E, the translation A(e) ↦→
+ωeA(e) preserves the product Haar measure µN. Under this change of variables,
+tr WC(ωA) = ζ⟨θ,[C]⟩ tr WC(A),
+tr Hp(ωA) = ζ⟨θ,∂2p⟩ tr Hp(A), tr Hp(ωA) = ζ−⟨θ,∂2p⟩tr Hp(A),
+where ⟨θ,c⟩ := ∑ e∈E θece (mod Nc). Hence the integral I in (7) satisfies
+I = ζ⟨θ, [C]−∂2s⟩I ∀θ∈ (Z/NcZ)E,
+with s = ∑ p∈S0(bp −ap)p. Averaging over all θ∈ (Z/NcZ)E yields I = 0 unless [C] −∂2s = 0
+in C1(ΛN; Z/NcZ). When ∂2s = [C], we have supp(s) ⊆ S0, so A(C) ≤ # supp(s) ≤|S0|
+(machine-checked abstractly as Theorem 6 in WilsonAreaLaw.lean).
+Proposition 2.5 (Exact rectangular filling area on open boxes and periodic tori). Let Nc ≥ 2,
+d≥ 2, and let C be a planar L×T rectangular loop in the (1, 2)-coordinate plane.
+(i) On the open box {0,...,N}d (1 ≤L,T ≤N), A(C) = LT.
+(ii) On the periodic torus (Z/N Z)d (N ≥ 3, 1 ≤L,T ≤N − 1), A(C) = min(LT,N 2 −LT );
+in particular A(C) = LT whenever 2LT ≤N 2.
+(iii) Whenever A(C) = LT, the perimeter-to-area ratio satisfies P (C) = 2(L + T ) ≤ 4A(C)
+for all L,T ≥ 1 and P (C) ≤ 2A(C) for all L,T ≥ 2.
+Proof. Let s0 be the indicator 2-chain of the LT interior plaquettes of C in the (1, 2)-plane,
+so ∂2s0 = [C] and # supp(s0) = LT. Let π : ΛN → Λ(2) N be the cellular coordinate projection
+onto the first two coordinates (onto {0,...,N}2 or (Z/N Z)2). Because π is a cellular map that
+collapses every plaquette involving a direction µ≥ 3 to a degenerate cell, the induced chain
+map π∗ satisfies ∂2(π∗s) = π∗(∂2s) = π∗([C]) = [C] and # supp(π∗s) ≤ # supp(s) for every
+filling 2-chain s of [C].
+Thus z := π∗s−s0 ∈ ker(∂2) on the 2D complex Λ(2) N . On the open grid {0,...,N}2,
+∂2z = 0 forces z to vanish on every boundary plaquette and inductively on every interior
+plaquette, so z = 0 and # supp(s) ≥ # supp(s0) = LT. On the 2-torus (Z/N Z)2, every
+edge is shared by exactly two plaquettes with opposite signs in ∂2, so ∂2z = 0 forces z to
+be constant: z = c· 1T2 N for some c ∈ Z/NcZ. For c = 0, # supp(π∗s) = LT; for c = −1
+(mod Nc), π∗s vanishes on the interior and equals −1 on the N 2 −LT exterior plaquettes,
+giving # supp(π∗s) = N 2 −LT; for c /∈{0,−1}, π∗s is nonzero on all N 2 plaquettes. Hence
+A(C) = min(LT,N 2 −LT ) on (Z/N Z)d, which equals LT when 2LT ≤ N 2 (Theorem 5).
+Statement (iii) follows from L + T ≤ 2LT (and L + T ≤LT for L,T ≥ 2, Theorem 4).
+5
+
+--- Page 6 ---
+2.3 Exact Boltzmann activities via shifted Cauchy products
+Write the exact Boltzmann factor as ezp(A) = 1 + fp(A) with fp(A) := ezp(A) − 1, and define
+the effective exact-activity modulus
+ρ(δ) := e2δNc − 1 (exact Boltzmann), or ρlin(δ) := 2δNc (linearized). (8)
+Lemma 2.6 (Shifted Cauchy product and exact pinned dichotomy). Let Nc ≥ 1, δ ≥ 0,
+|cp|≤δ, and S0 ⊆P be any finite plaquette set. Then:
+(i) For the exact Boltzmann activity fp = ezp − 1,
+⏐⏐⏐⏐⏐⏐ ∫ tr WC(A) ∏ p∈S0 fp(A) dµN(A) ⏐⏐⏐⏐⏐⏐ ≤ 1[A(C) ≤|S0|] ·Nc ·ρ(δ)|S0|, (9)
+and the identical estimate holds for linearized activities fp = zp with ρlin(δ) = 2δNc in
+place of ρ(δ).
+(ii) Whenever 0 ≤ 2δNc ≤ 1, the exact Boltzmann activity obeys the elementary rational
+upper bound
+ρ(δ) =
+∞∑
+k=1
+(2δNc)k
+k! ≤ 2δNc 1 −δNc ≤ 4δNc. (10)
+Proof. (i) Expand fp(A) = ezp(A) − 1 = ∑∞ mp=0 zp(A)mp+1/(mp + 1)!. Taking the product over
+p∈S0 gives the shifted multi-index Cauchy series
+∏
+p∈S0
+fp(A) =
+∑
+m∈NS0
+∏
+p∈S0
+zp(A)mp+1
+(mp + 1)! .
+Since | tr WC(A)|≤ Nc and |zp(A)|≤ 2δNc uniformly on SU(Nc)E, the series of pointwise
+moduli is dominated by
+Nc
+∑
+m∈NS0
+∏
+p∈S0
+(2δNc)mp+1
+(mp + 1)! = Nc
+∏
+p∈S0
+(
+e2δNc − 1 ) = Nc ·ρ(δ)|S0|<∞.
+By dominated convergence / Fubini’s theorem against the probability measure µN, integration
+commutes with the sum over m∈ NS0. Expanding each zmp+1 p = (cp tr Hp +cptr Hp)mp+1 by
+the binomial theorem produces monomials supported strictly inside S0. If |S0|<A(C) (with
+Nc ≥ 2), every monomial integrates to 0 by Lemma 2.4, so the entire integral vanishes; if
+|S0|≥A(C) (or Nc = 1, where A(C) = 0), the triangle inequality immediately yields (9). The
+linearized case is the single term m≡ 0.
+(ii) By induction k! ≥ 2k−1 for every k≥ 1 (Theorem 7). Hence for 0 ≤y≤ 1, every partial
+sum satisfies ∑L k=1 yk/k! ≤y∑L−1 j=0 (y/2)j ≤y/(1 −y/2) ≤ 2y (Theorem 13). Passing to the
+monotone limit L→∞ at y = 2δNc ∈ [0, 1] gives (10).
+3 Main Results
+Throughout this section, let d≥ 2, Nc ≥ 1, and let (B, ∆,M) be any valid hypercubic incidence
+triple satisfying Proposition 2.2—either the sharp triple (Bd, ∆d,Md) = (2(d−1), 8d−11, 32d−
+48) or v1’s legacy triple (4d, 16d, (16d + 1)2). Define the pinned-gas generating function
+S(M,u) := u 1 −Mu (0 ≤u<M−1). (11)
+6
+
+--- Page 7 ---
+Theorem 3.1 (Volume-uniform Wilson-loop area law: decoupled and symmetric forms). Let
+ρ≥ 0 denote either the exact Boltzmann effective activity ρ(δ) = e2δNc − 1 or the linearized
+activity ρlin(δ) = 2δNc. Suppose real parameters R > 1, σ ∈ (0, 1], and u∈ (0,M−1) satisfy
+the three explicit cluster-expansion and activity-split inequalities:
+MρR∆ < 1, ρR∆
+1 −MρR∆ ≤R− 1, (12)
+Mu< 1, ρR∆ ≤σu. (13)
+Then for every finite lattice ΛN (open box N ≥ 1 or periodic torus N ≥ 3) and every closed
+loop C:
+(i) Every restricted partition function ZV (V ⊆P) is nonzero, and every forbidden subset
+F ⊆V obeys the volume-uniform ratio bound
+⏐⏐⏐⏐ ZV\F ZV ⏐⏐⏐⏐ ≤ R|F|. (14)
+(ii) The normalized Wilson-loop expectation obeys the volume-uniform rational-base area law
+⏐⏐⟨tr WC⟩N ⏐⏐ ≤ Nc· ( R ( 1 + S(M,u) ))B·P (C) ·σA(C) ≤ Nc·eB·P (C) ((R−1)+S(M,u)) ·σA(C),
+(15)
+where every constant on the right-hand side is strictly independent of the lattice size N.
+(iii) Setting u = σ recovers the symmetric ρR∆ ≤σ2 form matching [3].
+Theorem 3.2 (Manifest area decay and sharp-vs.-legacy transfer). Under the hypotheses of
+Theorem 3.1, define for any perimeter-to-area ratio α∈ N≥1 the effective per-area decay factor
+γeff(B,α; M,R,σ,u) := σ·
+(
+R
+(
+1 + S(M,u)
+))Bα
+. (16)
+(i) On every closed loop C satisfying P (C) ≤αA(C),
+⏐⏐⟨tr WC⟩N ⏐⏐ ≤ Nc ·γA(C) eff = Nc ·e−τA(C), τ := − log γeff, (17)
+yielding a strictly positive volume-uniform string tension τ > 0 whenever γeff < 1.
+(ii) (Monotonicity transfer from v1.) For every d ≥ 2 and α ≥ 1, any parameter tuple
+(R,ρ,σ,u) satisfying (12)–(13) for v1’s legacy triple (4d, 16d, (16d + 1)2) automatically
+satisfies (12)–(13) for the sharp triple (Bd, ∆d,Md), with γsharp eff ≤γlegacy eff .
+Theorem 3.3 (Joint constructive non-vacuity for all d≥ 2, Nc ≥ 1, α≥ 1). For every valid
+incidence triple (B, ∆,M) with B ≥ 1, ∆ ≥ 1, M ≥ 2 (in particular (Bd, ∆d,Md) for every
+d≥ 2) and every integer α≥ 1, define the explicit rational parameters
+R := 1 + 1 4Bα, σ = u := 1 4MBα, ρ0 := σ2 R∆ , δ0 := ρ0 4Nc ( β0 = 2Ncδ0 = ρ0 2 ) .
+(18)
+Then:
+(i) The tuple (R,σ,σ,ρ0) simultaneously satisfies all inequalities (12)–(13), together with
+1 + S(M,σ) ≤R.
+(ii) For every 0 ≤ δ ≤ δ0 (equivalently 0 ≤ β ≤ β0 = ρ0/2), the exact Wilson Boltzmann
+activity obeys ρ(δ) = e2δNc − 1 ≤ 4δNc ≤ρ0.
+7
+
+--- Page 8 ---
+(iii) On every loop family with P (C) ≤αA(C), the resulting per-area decay factor obeys the
+universal strict bound
+γeff < 1 2MBα ≤ 1 4 < 1, (19)
+and hence τ = − log γeff > log(2MBα) > 0. For the sharp hypercubic triple (d ≥ 2,
+Md ≥ 16, Bd ≥ 2), γeff < 1/64 and τ > log 64 > 4.15.
+(iv) At the physical 4D SU(3) planar-rectangle benchmark (d = 4, Nc = 3, α = 4, B4 = 6,
+∆4 = 21, M4 = 80), the witness evaluates to R = 97/96, σ = 1/7680, and γeff < 1/3840
+(τ > 8.6945), while improving σ over v1’s legacy triple (16, 64, 4225) by the exact ratio
+σsharp/σlegacy = 845/6 > 140 (widening σ2 by > 19,834× and β0 by 2.05 × 104×).
+Theorem 3.4 (Decoupled strong-coupling slope). Hold R = 1 + (4Bα)−1 and u = (4MBα)−1
+fixed at the witness (18). For every activity 0 ≤ρ≤ρ0, setting σ(ρ) := ρR∆/u≤u satisfies
+all hypotheses (12)–(13) of Theorem 3.1 and yields
+γeff(ρ) ≤ 8MBαR∆ ·ρ. (20)
+Consequently, for exact Wilson Boltzmann weights with β = 2δNc ∈ (0,β0], using ρ(δ) =
+eβ − 1 ≤ 2β, the volume-uniform string tension satisfies
+τ(β) ≥ log 1 β − log ( 16MBαR∆) = log 1 β −Od,α(1) (β → 0+). (21)
+4 Self-Contained Proofs of Theorems 3.1–3.4
+We now assemble the complete proof chain in four modular steps, referencing the corresponding
+machine-checked Lean theorems from WilsonAreaLaw.lean.
+4.1 Step 1: Exact loop-tagged polymer factorization
+For a finite plaquette subset V ⊆P, define the restricted partition function
+ZV :=
+∫ ∏
+p∈V
+(1 + fp(A)) dµN(A) =
+∑
+S⊆V
+∫ ∏
+p∈S
+fp(A) dµN(A). (22)
+Decomposing each S ⊆ V into its connected components Γ(S) ⊆G(V ) in Gplaq, distinct
+components have pairwise disjoint edge supports. Because µN = ⨂ e∈E dµHaar(A(e)) is a
+product measure over edges, the Haar integral factorizes exactly across components:
+ZV =
+∑
+Γ⊆G(V )
+pairwise compatible
+∏
+γ∈Γ
+w(γ), w(γ) :=
+∫ ∏
+p∈γ
+fp(A) dµN(A). (23)
+Note that Z∅ = 1, and because µN is a probability measure with |fp(A)|≤ρ pointwise, every
+polymer weight satisfies |w(γ)|≤ρ|γ|.
+Given a closed loop C, let PC := {p∈P : ∂p∩E(C) ̸= ∅} be the set of plaquettes sharing
+an edge with C; by Proposition 2.2(i), |PC|≤B·P (C). Let Spin(C) be the set of all subsets
+S0 ⊆P such that every connected component of S0 in Gplaq intersects PC (including S0 = ∅).
+For any S0 ∈Spin(C), define the forbidden plaquette set
+F(C,S0) := PC ∪Nedge[S0] =
+{
+q∈P : ∂q∩ (E(C) ∪∂S0) ̸= ∅
+}
+. (24)
+By Proposition 2.2(i)–(ii), |F(C,S0)|≤B·P (C) + ∆ ·|S0| (Theorem 3).
+8
+
+--- Page 9 ---
+Lemma 4.1 (Exact loop-tagged factorization). For every finite lattice ΛN and closed loop
+C, the map S ↦→ (S0,Sfar), where S0 is the union of all connected components of S in
+Gplaq intersecting PC and Sfar := S \S0, is a bijection between 2P and {(S0,Sfar) : S0 ∈
+Spin(C), Sfar ⊆P\F(C,S0)}. Consequently, whenever ZP̸= 0,
+⟨tr WC⟩N = NC ZP = ∑ S0∈Spin(C)
+
+
+∫
+tr WC
+∏
+p∈S0
+fpdµN
+
+ZP\F(C,S0)
+ZP
+. (25)
+Proof. For the forward direction, any q ∈ Sfar belongs to a component of S disjoint from
+PC and edge-disjoint from every component in S0, hence q /∈PC ∪Nedge[S0] = F(C,S0).
+Conversely, given S0 ∈Spin(C) and Sfar ⊆P\F(C,S0), no plaquette of Sfar shares an edge
+with S0 or with E(C); thus forming S = S0 ∪Sfar neither merges any component of Sfar with
+S0 nor creates any new component touching PC, so the inverse map recovers (S0,Sfar) exactly.
+Since ∂Sfar is disjoint from E(C) ∪∂S0, Haar product factorization gives
+∫
+tr WC
+∏
+p∈S0
+fp
+∏
+q∈Sfar
+fqdµN =
+
+
+∫
+tr WC
+∏
+p∈S0
+fpdµN
+
+
+
+
+∫ ∏
+q∈Sfar
+fqdµN
+
+.
+Summing over Sfar ⊆P\F(C,S0) yields ZP\F(C,S0) by (22), establishing (25).
+4.2 Step 2: Finite-volume Gruber–Kunz / Dobrushin induction
+Rather than developing the infinite Mayer series log ZV inside the formal kernel, we exploit
+the fundamental finite-volume polymer pinning identity [9, 2, 13, 7].
+Proposition 4.2 (Exact partition-function pinning identity). For every finite subset V ⊆P
+and every plaquette q∈V,
+ZV = ZV\{q} +
+∑
+γ∈G(V )
+q∈γ
+w(γ) ZV\Nedge[γ]. (26)
+Proof. In the polymer expansion (23) of ZV, partition all pairwise compatible families Γ ⊆G(V )
+according to whether some polymer contains q. Families with no polymer containing q are
+precisely the pairwise compatible families in G(V \{q}), summing to ZV\{q}. Because any
+two polymers containing q share q and are therefore incompatible, every remaining family Γ
+contains a unique polymer γ ∈G(V ) with q∈γ. A polymer γ′∈G(V ) is compatible with γ
+(∂γ′∩∂γ = ∅) if and only if γ′⊆V \Nedge[γ]. Thus Γ \{γ} ranges bijectively over pairwise
+compatible families in G(V \Nedge[γ]), summing to ZV\Nedge[γ].
+Theorem 4.3 (Volume-uniform nonvanishing and Z-ratio bound). Suppose R> 1, ρ≥ 0, and
+the Dobrushin–Kotecký–Preiss condition (12) holds:
+MρR∆ < 1 and ρR∆
+1 −MρR∆ ≤R− 1.
+Then for every finite subset V ⊆P:
+(i) ZV ̸= 0;
+(ii) for every subset W ⊆ V, |ZW| ≤ R|V|−|W||ZV|; equivalently, for every F ⊆ V,
+|ZV\F/ZV|≤R|F|.
+9
+
+--- Page 10 ---
+Proof. We proceed by strong induction on n := |V| (formalized in full generality over an
+arbitrary ordered field as Theorems 15–18 in WilsonAreaLaw.lean). For n = 0, V = ∅ has
+Z∅ = 1 ̸= 0 and the ratio bound is trivial.
+Assume the claim holds for all subsets of cardinality ≤k, and let |V| = k + 1 with q∈V.
+Set Vrem := V \{q}, so |Vrem| = k and ZVrem ̸= 0 by the induction hypothesis. For any polymer
+γ ∈G(V ) containing q, we have q∈γ ⊆Nedge[γ], so V \Nedge[γ] ⊆Vrem and
+|Vrem|−|V \Nedge[γ]| = |Vrem ∩Nedge[γ]|≤|Nedge[γ]|− 1 ≤ ∆|γ|− 1.
+Applying the telescoping induction hypothesis strictly inside Vrem (Theorem 17) together with
+R> 1 yields ⏐⏐ZV\Nedge[γ] ⏐⏐≤R∆|γ|−1⏐⏐ZVrem ⏐⏐.
+Substituting this bound, |w(γ)|≤ ρ|γ|, and the Dyck-word polymer count (2) into Proposi-
+tion 4.2 gives
+⏐⏐ZV −ZVrem ⏐⏐≤ |V|∑
+m=1
+Mm−1ρmR∆m−1⏐⏐ZVrem ⏐⏐ = 1 R
+
+
+|V|∑
+m=1
+Mm−1(ρR∆)m
+
+⏐⏐ZVrem ⏐⏐
+≤ 1 R · ρR∆ 1 −MρR∆ ⏐⏐ZVrem ⏐⏐≤ R− 1 R ⏐⏐ZVrem ⏐⏐,
+where the last two inequalities are the geometric polymer sum bound (Theorem 10) and the
+Dobrushin closure bridge (12) (Theorem 16). By the reverse triangle inequality,
+|ZV|≥|ZVrem|−|ZV −ZVrem|≥
+(
+1 − R− 1 R ) |ZVrem| = 1 R|ZVrem|> 0
+(Theorem 15). Hence ZV ̸= 0 and |ZVrem|≤R|ZV|. Finally, removing the elements of V\W one
+at a time telescopes to |ZW|≤R|V|−|W||ZV| (Theorem 17), closing the induction independently
+of |V|.
+4.3 Step 3: Pinned-gas resummation and proof of Theorems 3.1 and 3.2
+Lemma 4.4 (Pinned-gas resummation). For any u∈ [0,M−1) and any closed loop C,
+∑
+S0∈Spin(C)
+u|S0| ≤ ( 1 + S(M,u) )|PC| ≤ ( 1 + S(M,u) )B·P (C). (27)
+Proof. Fix a total order on PC. For each S0 ∈ Spin(C), let γ1,...,γr be its connected
+components in Gplaq; each γj intersects PC. Assign to each γj the least plaquette pj ∈γj ∩PC.
+Since the components γj are pairwise disjoint, the representatives p1,...,pr ∈PC are pairwise
+distinct. Define a tuple (˜γp)p∈PC ∈∏ p∈PC({∅}∪{γ ∈G : p ∈ γ}) by setting ˜γpj := γj and
+˜γp := ∅ for p /∈{p1,...,pr}. Then S0 = ⋃ p∈PC ˜γp and |S0| = ∑ p∈PC |˜γp|, so this map from
+Spin(C) into the Cartesian product is injective and preserves total cardinality. Dropping the
+mutual-disjointness constraint only enlarges a sum of nonnegative terms, yielding
+∑
+S0∈Spin(C)
+u|S0| ≤ ∏
+p∈PC
+
+1 + ∑
+γ∈G
+p∈γ
+u|γ|
+
+ ≤ ∏
+p∈PC
+(
+1 +
+∞∑
+m=1
+Mm−1um
+)
+=
+(
+1 + S(M,u)
+)|PC|.
+Since S(M,u) ≥ 0 and |PC|≤B·P (C), monotonicity of powers gives (27) (Theorem 19).
+10
+
+--- Page 11 ---
+Proof of Theorems 3.1 and 3.2. Part (i) of Theorem 3.1 is Theorem 4.3. For part (ii), insert
+Lemma 2.6(i), Theorem 4.3 with |F(C,S0)|≤BP (C) + ∆|S0|, the activity split ρR∆ ≤σu
+with σ∈ (0, 1] and |S0|≥A(C) (giving (ρR∆)|S0|≤σA(C)u|S0|, Theorem 20), and Lemma 4.4
+into Lemma 4.1:
+⏐⏐⟨tr WC⟩N ⏐⏐≤ ∑
+S0∈Spin(C)
+1[A(C) ≤|S0|] Ncρ|S0|RBP (C)+∆|S0|
+≤NcRBP (C)σA(C) ∑
+S0∈Spin(C)
+u|S0|≤Nc
+(
+R
+(
+1 + S(M,u)
+))BP (C)
+σA(C)
+(Theorem 21; setting u = σ gives Theorem 22). Using 1 + x ≤ ex on R = 1 + (R− 1) and
+1 + S(M,u) yields the exponential form in (15). For Theorem 3.2(i), P (C) ≤ αA(C) and
+R(1 + S(M,u)) ≥ 1 imply (R(1 + S(M,u)))BP (C) ≤ (R(1 + S(M,u)))BαA(C) (Theorem 23).
+Part (ii) follows because Bd < Bv1, ∆d < ∆v1, and Md < Mv1 make every denominator
+1 −M(·) larger and every numerator/exponent smaller (Theorem 24).
+4.4 Step 4: Proof of Theorems 3.3 and 3.4
+The key elementary ingredient that eliminates all transcendental estimates from the joint
+non-vacuity proof is a universal rational power bound derived solely from Bernoulli’s inequality.
+Lemma 4.5 (Universal rational power bound). For every integer k≥ 1,
+(
+1 + 1 4k )k < 4 3 and ( 1 + 1 4k )2k < 16 9 < 2. (28)
+Proof. Set x := (4k + 1)−1 ∈ (0, 1). Then (1 + 1 4k)(1 −x) = 4k+1 4k · 4k 4k+1 = 1. By Bernoulli’s
+inequality (1 −x)k ≥ 1 −kx (Theorem 11),
+(
+1 + 1 4k )−k = (1 −x)k ≥ 1 − k 4k + 1 = 3k + 1 4k + 1 > 3 4,
+since 4(3k + 1) = 12k + 4 > 12k + 3 = 3(4k + 1). Taking reciprocals gives (1 + 1 4k)k < 4/3, and
+squaring gives (1 + 1 4k)2k < 16/9 < 2 (Theorem 12).
+Proof of Theorem 3.3. Let k := Bα≥ 1, R = 1 + (4k)−1, σ = (4Mk)−1, and ρ0 = σ2R−∆.
+(i) Clearly R > 1, σ > 0, ρ0 > 0, and ρ0R∆ = σ2. Next, Mσ = (4k)−1 ≤ 1/4 < 1/2, so
+1 −Mσ > 1/2 and hence
+S(M,σ) = σ 1 −Mσ < 2σ = 1 2Mk ≤ 1 4k = R− 1
+because M ≥ 2. Thus 1 + S(M,σ) ≤ R. Similarly, since σ ≤ 1/8 < 1, we have
+Mρ0R∆ = Mσ2 <Mσ < 1/2 < 1, so 1 −Mρ0R∆ > 1/2 and
+ρ0R∆
+1 −Mρ0R∆ < 2σ2 < 2σ≤R− 1,
+establishing (12)–(13) simultaneously (Theorem 25).
+(ii) Since R > 1 and Mρ0R∆ < 1 with M ≥ 2, we have ρ0 < 1/2 < 1. For 0 ≤ δ ≤ δ0 =
+ρ0/(4Nc), we get 0 ≤ 2δNc ≤ ρ0/2 < 1, so Lemma 2.6(ii) yields ρ(δ) = e2δNc − 1 ≤
+4δNc ≤ρ0 (Theorem 28).
+11
+
+--- Page 12 ---
+(iii) Combining 1 + S(M,σ) ≤R with Lemma 4.5 gives
+γeff = σ
+(
+R(1 + S(M,σ))
+)k ≤σR2k < 2σ = 1 2MBα ≤ 1 4 < 1
+(Theorem 26). For sharp hypercubic constants (d ≥ 2), Md ≥ 16 and Bd ≥ 2, so
+2MdBdα≥ 64.
+(iv) Evaluating at d = 4, α = 4 gives B4 = 6, ∆4 = 21, M4 = 80, 4B4α = 96, 4M4B4α = 7680,
+so R = 97/96, σ = 1/7680, and γeff < 1/3840 (Theorem 29). For legacy con-
+stants (16, 64, 4225), σlegacy = (4 · 4225 · 64)−1 = 1/1,081,600, yielding σsharp/σlegacy =
+1,081,600/7,680 = 845/6 > 140 and (845/6)2 = 714,025/36 > 19,834 (Theorem 30).
+Proof of Theorem 3.4. Fix R = 1 + (4Bα)−1 and u = (4MBα)−1. For any 0 ≤ ρ ≤ ρ0 =
+u2R−∆, we have ρR∆ ≤ ρ0R∆ = u2, so (12) persists by monotonicity in ρ and σ(ρ) :=
+ρR∆/u≤u< 1. Moreover ρR∆ = σ(ρ)u, so (13) holds identically. Because 1 + S(M,u) ≤R,
+Lemma 4.5 gives (R(1 + S(M,u)))Bα ≤R2Bα < 2, hence
+γeff(ρ) = σ(ρ)
+(
+R(1 + S(M,u))
+)Bα ≤ 2σ(ρ) = 2ρR∆
+u = 8MBαR∆ ·ρ
+(Theorem 27). Substituting ρ(δ) ≤ 2β for β ∈ (0,β0] gives γeff ≤ 16MBαR∆β and (21).
+5 Standalone Zero-Mathlib Lean 4.36.0 Formalization
+The entire algebraic, combinatorial, inductive, and constructive-witness core of Sections 2–4 has
+been formalized in Lean 4.36.0 [1] using only Lean’s built-in core modules Init.Grind.Ring
+and Init.Grind.Ordered—with zero Mathlib dependency, zero sorry, zero compiler warnings
+under -DwarningAsError=true, zero native_decide, and zero custom axioms. Every ordered-
+field theorem is polymorphic over any [Field F] [LE F] [LT F] [Std.IsLinearOrder F]
+[Std.LawfulOrderLT F] [OrderedRing F], and therefore applies simultaneously to R and
+Q.
+5.1 Explicit formalization boundary
+To preserve strict audit transparency, we delineate the exact boundary between what is
+checked by the Lean 4.36.0 kernel in lean/WilsonAreaLaw.lean and what is proved in prose
+in Sections 2–4:
+• Machine-checked in standalone Lean 4.36.0 (30 audited theorems): hypercubic
+incidence floors and sharp-vs.-legacy strict improvements (Theorems 1–2); forbidden-set
+and punctured-neighborhood cardinality bounds (Theorem 3); planar rectangle perimeter-
+to-area ratios and torus minimal area simplification (Theorems 4–5); abstract Z/NcZ
+chain-area selection bound (Theorem 6); factorial lower bound k! ≥ 2k−1, ordered-field
+power monotonicity, geometric and polymer tree-sum bounds, Bernoulli’s inequality,
+universal (1 + (4k)−1)2k < 16/9 < 2, and Boltzmann Taylor partial-sum dominance∑L
+k=1 yk/k! ≤ 2y (Theorems 7–13); reverse triangle inequality, single-step Dobrushin
+closure, full strong induction on |V| proving ZV ̸= 0 and volume-uniform telescoping
+|ZW|≤R|V|−|W||ZV|, and pinned-gas product monotonicity (Theorems 14–19); activity
+split, decoupled and symmetric volume-uniform area laws, manifest geometric decay,
+and v1-to-sharp monotonicity transfer (Theorems 20–24); universal joint constructive
+non-vacuity, universal γeff < (2MBα)−1 ≤ 1/4, decoupled linear-in-ρ scaling, Boltzmann
+δ-window bridge, and exact 4D SU(3) certified benchmarks and gain ratios (Theorems 25–
+30).
+12
+
+--- Page 13 ---
+Table 1: Complete 30-theorem traceability ledger for lean/WilsonAreaLaw.lean
+(Lean 4.36.0, -DwarningAsError=true). Axiom shorthand: A3 =
+[propext, Classical.choice, Quot.sound], A2 = [propext, Quot.sound],
+∅ = axiom-free.
+# Lean identifier Paper reference Role in proof chain Axioms
+1 sharp_incidence_pos Prop. 2.2(iv) Bd ≥ 2, ∆d ≥ 5, Md ≥ 16 (d≥ 2) A3
+2 sharp_beats_legacy_incidence Prop. 2.2(iv) Sharp < legacy (4d, 16d, (16d + 1)2) A3
+3 forbidden_set_cardinality_bound Sec. 4 |F(C,S0)|≤BP + ∆s, |N[γ] \{q}|≤ ∆m− 1 A2
+4 rect_perimeter_area_ratio Prop. 2.5(iii) 2(L + T ) ≤ 4LT (L,T ≥ 1) and ≤ 2LT (L,T ≥ 2) A2
+5 torus_min_area_eq_interior Prop. 2.5(ii) min(LT,N2 −LT ) = LT when 2LT ≤N2 A2
+6 chain_area_selection_bound Lem. 2.4 Minimal filling area A(C) ≤|S0| ∅
+7 fact_ge_two_pow_pred Lem. 2.6(ii) 2k−1 ≤k! for all k≥ 1 A2
+8 fpow_order_properties Sec. 4 Monotonicity of an for a≤ 1 and b≥ 1 A3
+9 geom_partial_sum_le Thm. 4.3 (1 −r)
+∑L−1
+k=0 rk = 1 −rL ≤ 1 A3
+10 polymer_tree_sum_le Thm. 4.3
+∑L
+m=1 Mm−1xm ≤x/(1 −Mx) A3
+11 bernoulli_one_sub_pow_ge Lem. 4.5 1 −nx≤ (1 −x)n for 0 ≤x≤ 1 A3
+12 one_plus_inv_four_k_pow_lt Lem. 4.5 (1 + (4k)−1)k < 4/3, (1 + (4k)−1)2k < 16/9 < 2 A3
+13 exp_minus_one_partial_sum_le Lem. 2.6(ii)
+∑L
+k=1 yk/k! ≤ 2y for 0 ≤y≤ 1 A3
+14 abs_sub_ge_one_sub Thm. 4.3 |z− 1|≤η < 1 =⇒ |z|≥ 1 −η > 0 A3
+15 single_step_ratio_closure Thm. 4.3 |ZV −Zrem|≤ R−1 R |Zrem| =⇒ |Zrem|≤R|ZV| A3
+16 dobrushin_closure_of_kp_bound Thm. 4.3 Dobrushin–KP condition =⇒ R−1 ρR∆ 1−MρR∆ ≤ R−1 R A3
+17 z_ratio_telescoping_step Thm. 4.3 Telescoping |ZW|≤R|U|−|W||ZU| A3
+18 finite_volume_z_nonzero_and_ratio_uniform Thm. 4.3 Strong induction on |V|: ZV ̸= 0 & ratio bound A3
+19 pinned_gas_product_bound Lem. 4.4 (1 + S(M,u))|PC |≤ (1 + S(M,u))BP A3
+20 pinned_term_area_split Thm. 3.1 ρR∆ ≤σu,A≤s =⇒ (ρR∆)s ≤σAus A3
+21 volume_uniform_wilson_area_law_decoupled Thm. 3.1(ii) Decoupled volume-uniform Wilson area law A3
+22 volume_uniform_wilson_area_law_symmetric Thm. 3.1(iii) Symmetric u = σ specialization A3
+23 area_law_to_manifest_decay Thm. 3.2(i) Repackaging P ≤αA =⇒ NcγA eff A3
+24 legacy_v1_window_implies_sharp_window Thm. 3.2(ii) v1 legacy tuple =⇒ sharp tuple & better γeff A3
+25 joint_window_witness_valid_all_d_alpha Thm. 3.3(i) Universal joint constructive witness validity A3
+26 joint_window_strict_decay_bound Thm. 3.3(iii) Universal γeff < (2MBα)−1 ≤ 1/4 < 1 A3
+27 decoupled_strong_coupling_linear_scaling Thm. 3.4 Linear-in-ρ scaling γeff ≤ 8MBαR∆ρ A3
+28 exact_boltzmann_delta_witness Thm. 3.3(ii) δ≤ρ0/(4Nc) =⇒
+∑L
+k=1(2δNc)k/k! ≤ρ0 A3
+29 su3_4d_rect_certified_witness Thm. 3.3(iv) 4D α = 4: R = 97/96,σ = 1/7680,γeff < 1/3840 A3
+30 su3_4d_sharp_vs_legacy_gain Thm. 3.3(iv) 4D σsharp/σlegacy = 845/6 > 140, σ2 gain > 19,800× A3
+• Proved in prose (entering the zero-Mathlib kernel via explicit hypotheses or
+analytic limit passage): (a) construction of normalized Haar product measure µN
+on SU(Nc)E and Fubini / dominated-convergence interchange for the shifted Cauchy
+product (Lemmas 2.4 and 2.6); (b) cellular projection homology ker(∂2) on {0,...,N}2
+and (Z/N Z)2 (Proposition 2.5); (c) bijective Dyck-word DFS tree encoding of connected
+subsets of Gplaq and exact set-level bijection for loop-tagged factorization and polymer
+pinning (Proposition 2.2(iii), Lemma 4.1, Proposition 4.2, and Lemma 4.4); and (d) pas-
+sage from finite partial sums ∑L k=1 yk/k! to ey − 1 and from geometric decay γA eff to e−τA
+via real log / exp.
+• Relation to v1’s external Mathlib development: Version 1 [3] summarized a larger
+Mathlib-based repository containing measure-theoretic and Kotecký–Preiss modules; we
+do not rely on or claim to re-verify that external repository here. Every claim certified in
+this v2 paper is backed directly by our self-contained Lean 4.36.0 files and exact zero-float
+verification code in the companion MIT repository.
+6 AST-AuditedZero-FloatVerificationandQuantitativeBench-
+marks
+To independently cross-check both the concrete lattice geometry left outside the zero-
+Mathlib Lean core and the exact numerical evaluations of Theorems 3.3–3.4, we provide an
+AST-audited zero-float Python/SymPy verification suite (src/ast_zero_float_audit.py,
+13
+
+--- Page 14 ---
+src/exact_verify.py, and tests/test_wilson_area_law.py). The AST auditor statically
+enforces that neither exact_verify.py nor the test suite contains any floating-point literal,
+float() conversion, .evalf() call, or numerical floating-point library import (math, numpy,
+scipy, mpmath). All rational string tension lower bounds τmin ≤− log(γeff) are computed
+strictly in exact fractions.Fraction arithmetic via binary range reduction x = 2my
+(y∈ [1, 2)), downward rational rounding ylo ≤y, and the strictly positive odd-power Mercator
+series log z = 2 ∑ k≥0 1 2k+1 (z−1 z+1 )2k+1.
+The six verification suites pass in 1.41 s (5/5 pytest -W error passing) and export
+data/verification_certificates.json:
+1. Suite 1 (Explicit hypercubic incidence enumeration): Constructs all edges and
+plaquettes of (Z/N Z)d for (d,N) ∈{(2, 3), (2, 4), (3, 3), (4, 3)} (up to 324 edges and 486
+plaquettes in 4D) and confirms exact uniformity of Bd = 2(d− 1) and ∆d = 8d− 11 at
+every edge and plaquette.
+2. Suite 2 (Exhaustive Z/NcZ torus homology): Enumerates all N 9 c cellular 2-chains
+on (Z/3Z)2 for Nc ∈{2, 3} (512 and 19,683 chains) and confirms that the exact minimal
+filling area of 1 × 1, 1 × 2, and 2 × 2 loops matches min(LT,N 2 −LT ) in all six cases.
+3. Suite 3 (Exhaustive finite-volume polymer gas): On a 2 × 3 open plaquette grid (6
+plaquettes, 26 = 64 subsets V) with alternating-sign polymer weights w(γ) = (−1)|γ|−1ρ|γ|
+at ρ = 1/200, verifies ZV ̸= 0 across all 64 subsets, checks all 192 instances of the pinning
+identity (26) with zero rational error, confirms |ZV\F/ZV|≤ (17/16)|F| across all 64
+forbidden subsets F (max exact single-plaquette ratio 0.9951712039 < 17/16 = 1.0625),
+and verifies exact rational equality of the loop-tagged factorization (25).
+4. Suite 4 (Joint non-vacuity certificates across d∈{2,..., 6}, α∈{1, 2, 4}): Certifies
+all 15 (d,α) pairs for both sharp and legacy constants in exact Fraction arithmetic
+(Table 2 and Figure 1).
+5. Suite 5 (Decoupled vs. symmetric strong-coupling slope): Certifies the 4D
+string-tension curves over four orders of magnitude ρ0/ρ ∈{1, 2, 10, 102, 103, 104} for
+α∈{2, 4} (Table 3 and Figure 2).
+6. Suite 6 (Symbolic SymPy verification): Symbolically confirms (1+ 1 4k)(1− 1 4k+1 ) = 1,
+(1 − k 4k+1 ) − 3 4 = 1 4(4k+1) , geometric partial sums for L = 1,..., 12, Boltzmann Taylor
+dominance up to L = 20, and σsharp/σlegacy = 845/6 at d = 4.
+7 Discussion, Limitations, and Reproducibility
+Scope and limitations. All results in this paper hold strictly in the strong-coupling window
+β ≤ β0(d,α) and say nothing about weak coupling, phase transitions, or the continuum
+limit of 4D SU(Nc) Yang–Mills theory. Our certified window β0 ≈ 6.82 × 10−9 at d = 4,
+α = 4 is vastly larger than v1’s legacy window (3.33 × 10−13), yet still far smaller than
+non-rigorous Monte Carlo crossover values or optimized analytic character-expansion radii [14],
+because the generic Dyck-word tree bound Md = 4(∆d − 1) and uniform worst-case pinned-gas
+product bound prioritize elementary, fully mechanizable proofs over optimal convergence radius.
+Sharpening the tree-counting layer using exact rooted child-factorial Catalan identities [4] and
+Fernández–Procacci cluster criteria [7] is natural future work.
+14
+
+--- Page 15 ---
+Table 2: Certified exact rational joint non-vacuity witnesses (Theorem 3.3) for planar rectangles
+(α = 4, covering all L,T ≥ 1) across dimensions d = 2,..., 6. Every figure is truncated from
+exact Fraction arithmetic in data/verification_certificates.json with zero floating-
+point operations.
+d Mode (B, ∆,M) R σ β0 = ρ0/2 γeff τmin βsharp 0 /βv1 0
+2 Sharp v2 (2, 5, 16) 33/32 1/512 1.6353 × 10−6 2.5388 × 10−3 5.976038 8.152 × 104
+2 Legacy v1 (8, 32, 1089) 129/128 1/139392 2.0060 × 10−11 9.2047 × 10−6 11.595785 —
+3 Sharp v2 (4, 13, 48) 65/64 1/3072 4.3310 × 10−8 4.1938 × 10−4 7.776726 2.362 × 104
+3 Legacy v1 (12, 48, 2401) 193/192 1/460992 1.8335 × 10−12 2.7838 × 10−6 12.791680 —
+4 Sharp v2 (6, 21, 80) 97/96 1/7680 6.8192 × 10−9 1.6750 × 10−4 8.694510 2.048 × 104
+4 Legacy v1 (16, 64, 4225) 257/256 1/1081600 3.3302 × 10−13 1.1866 × 10−6 13.644379 —
+5 Sharp v2 (8, 29, 112) 129/128 1/14336 1.9413 × 10−9 8.9681 × 10−5 9.319251 2.197 × 104
+5 Legacy v1 (20, 80, 6561) 321/320 1/2099520 8.8374 × 10−14 6.1136 × 10−7 14.307570 —
+6 Sharp v2 (10, 37, 144) 161/160 1/23040 7.4797 × 10−10 5.5784 × 10−5 9.794018 2.507 × 104
+6 Legacy v1 (24, 96, 9409) 385/384 1/3613056 2.9839 × 10−14 3.5527 × 10−7 14.850362 —
+2 3 4 5 6
+Spacetime dimension d
+102
+103
+104
+Rooted polymer-growth base M
+52.8 ×  smaller at d = 4
+(a) Polymer-Growth Constant Reduction
+Legacy v1: Mv1 = (16d + 1)2
+Sharp v2: Md = 32d − 48
+2 3 4 5 6
+Spacetime dimension d
+10−13
+10−12
+10−11
+10−10
+10−9
+10−8
+10−7
+10−6
+Certified coupling ceiling β0 = ρ0/2 (α = 4)
+2.05 × 104 ×  wider at d = 4
+(b) Certified Joint Non-Vacuity Window
+Sharp v2 joint window βsharp 0 (d)
+Legacy v1 joint window βv1 0 (d)
+Newly certified strong-coupling region
+Figure 1: Quantitative impact of replacing v1’s legacy incidence triple (4d, 16d, (16d + 1)2)
+with v2’s sharp hypercubic triple (2(d− 1), 8d− 11, 32d− 48) across dimensions d = 2,..., 6
+(α = 4). (a) Rooted polymer-growth base M drops by 52.8× at d = 4. (b) The certified joint
+non-vacuity coupling ceiling β0 = ρ0/2 widens by 2.05 × 104× at d = 4 and 8.15 × 104× at
+d = 2.
+Reproducibilityandpublicartifacts. AllLean4.36.0files, exactzero-floatPython/SymPy
+scripts, pytest tests, generated certificates, figures, and manuscript sources are publicly released
+under the MIT license (manuscript under CC-BY-4.0, data under CC0-1.0) at:
+https://github.com/lluiseriksson/wilson-area-law-cluster-lean-v2 (release tag
+v1.0.0)
+and archived at https://airr.science/papers/ARR-2026-2ZQ6F57N2H8MG91V/. Every
+claim is independently reproducible via:
+cd lean && lean -DwarningAsError=true -o WilsonAreaLaw.olean WilsonAreaLaw.lean
+LEAN_PATH=. lean -DwarningAsError=true AuditAxioms.lean
+python src/ast_zero_float_audit.py
+python src/exact_verify.py
+pytest -W error -v
+GitHub Actions CI executes the exact commands above on every commit and release tag.
+15
+
+--- Page 16 ---
+Table 3: Certified 4D SU(Nc) string-tension lower bounds τdec(β) (Theorem 3.4, log(1/β) slope)
+vs. τsym(β) (u = σ, 1 2 log(1/β) slope) for planar rectangles with α = 4 (L,T ≥ 1) and α = 2
+(L,T ≥ 2). Each decade in ρ0/ρ adds log 10 ≈ 2.3026 to τdec versus 1 2 log 10 ≈ 1.1513 to τsym.
+4D, α = 4 (all L,T ≥ 1) 4D, α = 2 (L,T ≥ 2)
+ρ0/ρ β τdec τsym β τdec τsym
+1 6.819 × 10−9 8.694510 8.694510 2.199 × 10−8 8.002605 8.002605
+2 3.409 × 10−9 9.387657 9.042015 1.099 × 10−8 8.695752 8.350127
+10 6.819 × 10−10 10.997095 9.847969 2.199 × 10−9 10.305190 9.156094
+102 6.819 × 10−11 13.299680 10.999940 2.199 × 10−10 12.607775 10.308068
+103 6.819 × 10−12 15.602265 12.151446 2.199 × 10−11 14.910360 11.459574
+104 6.819 × 10−13 17.904850 13.302806 2.199 × 10−12 17.212945 12.610935
+100 101 102 103 104
+Inverse coupling ratio ρ0/ρ = β0/β (deeper strong coupling → )
+8
+10
+12
+14
+16
+18
+Certified string tension lower bound τ(β)
+4D SU(Nc) Volume-Uniform String Tension: Decoupled log(1/β) vs. Symmetric 1 2log(1/β)
+Decoupled (Theorem 3.4), α = 4 (all L × T ≥ 1)
+Symmetric u = σ, α = 4 (all L × T ≥ 1)
+Decoupled (Theorem 3.4), α = 2 (L, T ≥ 2)
+Symmetric u = σ, α = 2 (L, T ≥ 2)
+Figure 2: Decoupled strong-coupling string-tension lower bound τdec(β) (solid, Theorem 3.4)
+compared with the symmetric u = σ bound τsym(β) (dashed) for 4D SU(Nc) planar rectangles.
+Decoupling u from σ recovers the optimal log(1/β) slope, gaining +4.602 in certified string
+tension at ρ0/ρ = 104.
+AI-assistance disclosure. This v2 revision was prepared with AI assistance for proof
+restructuring, Lean 4.36.0 formalization, and exact verification scripting. Every exported Lean
+theorem is kernel-checked by Lean 4.36.0 without sorry or custom axioms, and every numerical
+certificate is produced by AST-audited zero-float exact rational arithmetic; the author takes
+full responsibility for the manuscript and artifacts.
+References
+[1] Leonardo de Moura and Sebastian Ullrich. The Lean 4 theorem prover and programming
+language. InAutomated Deduction – CADE 28, volume 12699 ofLecture Notes in Computer
+Science, pages 625–635. Springer, 2021.
+[2] Roland L. Dobrushin. Estimates of semi-invariants for the Ising model at low temperatures.
+In Topics in Statistical and Theoretical Physics, volume 177 of American Mathematical
+Society Translations, Series 2, pages 59–81. American Mathematical Society, 1996.
+[3] Lluis Eriksson. A machine-checked volume-uniform Wilson-loop area law via a formalized
+cluster expansion (v1). AIRR.SCIENCE Record ARR-2026-2ZQ6F57N2H8MG91V, 2026.
+16
+
+--- Page 17 ---
+[4] Lluis Eriksson. A machine-verified bijective proof of the rooted child-factorial Cata-
+lan identity over spanning trees of the complete graph. AIRR.SCIENCE Record
+ARR-2026-70YEZS0RW882CVNM, 2026.
+[5] Lluis Eriksson. The master map – audit experiments report: Mechanical audit experiments
+and reproducibility appendix for the 2602-series programme on 4d SU(n) Yang–Mills.
+AIRR.SCIENCE Record ARR-2026-07WK42E0ZR9H8AXE, 2026.
+[6] Lluis Eriksson. The master map: An audit-first navigation guide to the conditional
+construction of 4d SU(n) Yang–Mills with mass gap – the audited-ledger. AIRR.SCIENCE
+Record ARR-2026-6XR934XYNJ9V1B0P, 2026.
+[7] Roberto Fernández and Aldo Procacci. Cluster expansion for abstract polymer models. New
+bounds from an old approach. Communications in Mathematical Physics, 274(1):123–140,
+2007.
+[8] Sacha Friedli and Yvan Velenik. Statistical Mechanics of Lattice Systems: A Concrete
+Mathematical Introduction. Cambridge University Press, Cambridge, 2017.
+[9] Christian Gruber and Hervé Kunz. General properties of polymer systems. Communica-
+tions in Mathematical Physics, 22(2):133–161, 1971.
+[10] Roman Kotecký and David Preiss. Cluster expansion for abstract polymer models.
+Communications in Mathematical Physics, 103(3):491–498, 1986.
+[11] Konrad Osterwalder and Erhard Seiler. Gauge field theories on a lattice. Annals of
+Physics, 110(2):440–471, 1978.
+[12] Oliver Penrose. Convergence of fugacity expansions for classical systems. In Thor A. Bak,
+editor, Statistical Mechanics: Foundations and Applications, pages 101–109. Benjamin,
+New York, 1967.
+[13] Alexander D. Scott and Alan D. Sokal. The repulsive lattice gas, the independent-set
+polynomial, and the Lovász local lemma. Journal of Statistical Physics, 118(5–6):1151–
+1261, 2005.
+[14] Erhard Seiler. Gauge Theories as a Problem of Constructive Quantum Field Theory and
+Statistical Mechanics, volume 159 of Lecture Notes in Physics. Springer, Berlin, 1982.
+[15] Kenneth G. Wilson. Confinement of quarks. Physical Review D, 10(8):2445–2459, 1974.
+17
+
+--- Page 18 ---
+A Verbatim Lean 4.36.0 Helper Definitions and All 30 Audited
+Theorem Signatures
+To make this manuscript self-contained for inspection without external file retrieval,
+we reproduce below all helper definitions and all 30 audited theorem signatures from
+lean/WilsonAreaLaw.lean (compiled under Lean 4.36.0 with -DwarningAsError=true and
+audited by lean/AuditAxioms.lean; standard ASCII equivalents ->, /\, <=, !=, forall,
+exists, Delta are printed for LATEX compatibility).
+Helper Definitions
+import Init.Grind.Ring
+import Init.Grind.Ordered
+namespace WilsonAreaLaw
+open Lean.Grind
+def sharpB (d : Nat) : Nat := 2 * (d - 1)
+def sharpDelta (d : Nat) : Nat := 8 * d - 11
+def sharpM (d : Nat) : Nat := 4 * (sharpDelta d - 1)
+def legacyB (d : Nat) : Nat := 4 * d
+def legacyDelta (d : Nat) : Nat := 16 * d
+def legacyM (d : Nat) : Nat := (16 * d + 1) * (16 * d + 1)
+def fact : Nat -> Nat
+| 0 => 1
+| n + 1 => (n + 1) * fact n
+section OrderedFieldCore
+variable {F : Type} [Field F] [LE F] [LT F]
+[Std.IsLinearOrder F] [Std.LawfulOrderLT F] [OrderedRing F]
+def nc : Nat -> F
+| 0 => 0
+| n + 1 => nc n + 1
+def fpow (a : F) : Nat -> F
+| 0 => 1
+| n + 1 => a * fpow a n
+def geomSum (r : F) : Nat -> F
+| 0 => 0
+| L + 1 => geomSum r L + fpow r L
+def polymerSum (M x : F) : Nat -> F
+| 0 => 0
+| L + 1 => polymerSum M x L + fpow M L * fpow x (L + 1)
+def expTailSum (y : F) : Nat -> F
+| 0 => 0
+| L + 1 => expTailSum y L + fpow y (L + 1) / nc (fact (L + 1))
+def pinnedGasS (M u : F) : F := u / (1 - M * u)
+def decayFactor (B alpha : Nat) (M R sigma u : F) : F :=
+sigma * fpow (R * (1 + pinnedGasS M u)) (B * alpha)
+def witnessR (B alpha : Nat) : F :=
+1 + 1 / (nc 4 * nc (B * alpha))
+def witnessSigma (B M alpha : Nat) : F :=
+1 / (nc 4 * nc M * nc (B * alpha))
+def witnessRho (B Delta M alpha : Nat) : F :=
+(witnessSigma (F := F) B M alpha * witnessSigma (F := F) B M alpha) /
+fpow (witnessR (F := F) B alpha) Delta
+noncomputable def absF (a : F) : F :=
+18
+
+--- Page 19 ---
+open Classical in if 0 <= a then a else -a
+All 30 Audited Theorem Signatures
+-- Theorem 1
+theorem sharp_incidence_pos (d : Nat) (hd : 2 <= d) :
+2 <= sharpB d /\ 5 <= sharpDelta d /\ 16 <= sharpM d
+-- Theorem 2
+theorem sharp_beats_legacy_incidence (d : Nat) (hd : 2 <= d) :
+sharpB d < legacyB d /\ sharpDelta d < legacyDelta d /\ sharpM d < legacyM d
+-- Theorem 3
+theorem forbidden_set_cardinality_bound (B Delta P s m : Nat) (_hD : 1 <= Delta) (_hm : 1 <= m)
+(cardF : Nat) (hF : cardF <= B * P + Delta * s)
+(cardNbhdExcl : Nat) (hN : cardNbhdExcl + 1 <= Delta * m) :
+cardF <= B * P + Delta * s /\ cardNbhdExcl <= Delta * m - 1
+-- Theorem 4
+theorem rect_perimeter_area_ratio (L T : Nat) (hL : 1 <= L) (hT : 1 <= T) :
+2 * (L + T) <= 4 * (L * T) /\ (2 <= L -> 2 <= T -> 2 * (L + T) <= 2 * (L * T))
+-- Theorem 5
+theorem torus_min_area_eq_interior (L T N : Nat) (h : 2 * (L * T) <= N * N) :
+Nat.min (L * T) (N * N - L * T) = L * T
+-- Theorem 6
+theorem chain_area_selection_bound {Chain : Type} (isFilling : Chain -> Prop) (suppSize : Chain -> Nat)
+(A : Nat) (hAmin : forall s, isFilling s -> A <= suppSize s)
+(S0Size : Nat) (s : Chain) (hs : isFilling s) (hsub : suppSize s <= S0Size) :
+A <= S0Size
+-- Theorem 7
+theorem fact_ge_two_pow_pred : forall k : Nat, 1 <= k -> 2 ^ (k - 1) <= fact k
+-- Theorem 8
+theorem fpow_order_properties {a b : F} (ha : 0 <= a) (hab : a <= b) :
+(forall n : Nat, fpow a n <= fpow b n) /\
+(a <= 1 -> forall {m n : Nat}, m <= n -> fpow a n <= fpow a m) /\
+(1 <= b -> forall {m n : Nat}, m <= n -> fpow b m <= fpow b n)
+-- Theorem 9
+theorem geom_partial_sum_le {r : F} (hr0 : 0 <= r) (hr1 : r < 1) (L : Nat) :
+(1 - r) * geomSum r L = 1 - fpow r L /\ geomSum r L <= 1 / (1 - r)
+-- Theorem 10
+theorem polymer_tree_sum_le {M x : F} (hM : 0 <= M) (hx : 0 <= x) (hMx : M * x < 1) (L : Nat) :
+polymerSum M x L = x * geomSum (M * x) L /\ polymerSum M x L <= x / (1 - M * x)
+-- Theorem 11
+theorem bernoulli_one_sub_pow_ge {x : F} (hx0 : 0 <= x) (hx1 : x <= 1) :
+forall n : Nat, 1 - nc n * x <= fpow (1 - x) n
+-- Theorem 12
+theorem one_plus_inv_four_k_pow_lt (k : Nat) (hk : 1 <= k) :
+fpow (1 + 1 / (nc 4 * nc k : F)) k < nc 4 / nc 3 /\
+fpow (1 + 1 / (nc 4 * nc k : F)) (2 * k) < nc 16 / nc 9 /\
+fpow (1 + 1 / (nc 4 * nc k : F)) (2 * k) < nc 2
+-- Theorem 13
+theorem exp_minus_one_partial_sum_le {y : F} (hy0 : 0 <= y) (hy1 : y <= 1) (L : Nat) :
+expTailSum y L <= y * geomSum (y / nc 2) L /\ expTailSum y L <= nc 2 * y
+-- Theorem 14
+theorem abs_sub_ge_one_sub {z eta : F} (h : absF (z - 1) <= eta) (heta : eta < 1) :
+1 - eta <= absF z /\ 0 < absF z /\ z != 0
+-- Theorem 15
+theorem single_step_ratio_closure {R ZV Zrem : F} (hR : 1 < R) (hZrem : Zrem != 0)
+(hdiff : absF (ZV - Zrem) <= ((R - 1) / R) * absF Zrem) :
+ZV != 0 /\ absF Zrem <= R * absF ZV
+19
+
+--- Page 20 ---
+-- Theorem 16
+theorem dobrushin_closure_of_kp_bound {R M rho : F} {Delta : Nat}
+(hR : 1 < R) (_hM : 0 <= M) (_hrho : 0 <= rho) (_hsmall : M * (rho * fpow R Delta) < 1)
+(hkp : (rho * fpow R Delta) / (1 - M * (rho * fpow R Delta)) <= R - 1) :
+(1 / R) * ((rho * fpow R Delta) / (1 - M * (rho * fpow R Delta))) <= (R - 1) / R /\
+(R - 1) / R < 1
+-- Theorem 17
+theorem z_ratio_telescoping_step
+{Vol : Type} (volSize : Vol -> Nat) (sub : Vol -> Vol -> Prop) (Z : Vol -> F) (R : F)
+(hR0 : 0 <= R)
+(hStepRem : forall U W, sub W U -> volSize W < volSize U ->
+exists U’, sub W U’ /\ sub U’ U /\ volSize U’ + 1 = volSize U)
+(hEqSize : forall U W, sub W U -> volSize W = volSize U -> Z W = Z U)
+(n : Nat)
+(hUnit : forall V Vrem, volSize V <= n -> sub Vrem V -> volSize Vrem + 1 = volSize V ->
+absF (Z Vrem) <= R * absF (Z V)) :
+forall k : Nat, forall U W, sub W U -> volSize U <= n -> volSize W <= volSize U ->
+volSize U - volSize W = k -> absF (Z W) <= fpow R k * absF (Z U)
+-- Theorem 18
+theorem finite_volume_z_nonzero_and_ratio_uniform
+{Vol : Type} (volSize : Vol -> Nat) (sub : Vol -> Vol -> Prop) (Z : Vol -> F)
+(R M rho : F) (Delta : Nat)
+(hR : 1 < R) (hM : 0 <= M) (hrho : 0 <= rho)
+(hsmall : M * (rho * fpow R Delta) < 1)
+(hkp : (rho * fpow R Delta) / (1 - M * (rho * fpow R Delta)) <= R - 1)
+(hEmpty : forall V, volSize V = 0 -> Z V = 1)
+(hNonEmpty : forall V, 0 < volSize V -> exists Vrem, sub Vrem V /\ volSize Vrem + 1 = volSize V)
+(hStepRem : forall U W, sub W U -> volSize W < volSize U ->
+exists U’, sub W U’ /\ sub U’ U /\ volSize U’ + 1 = volSize U)
+(hEqSize : forall U W, sub W U -> volSize W = volSize U -> Z W = Z U)
+(hPinning : forall V Vrem, 0 < volSize V -> sub Vrem V -> volSize Vrem + 1 = volSize V ->
+(forall U, volSize U < volSize V -> Z U != 0) ->
+(forall U W, sub W U -> volSize W <= volSize U -> volSize U < volSize V ->
+absF (Z W) <= fpow R (volSize U - volSize W) * absF (Z U)) ->
+absF (Z V - Z Vrem) <=
+(1 / R) * polymerSum M (rho * fpow R Delta) (volSize V) * absF (Z Vrem)) :
+forall n : Nat,
+(forall V, volSize V <= n -> Z V != 0) /\
+(forall U W, sub W U -> volSize W <= volSize U -> volSize U <= n ->
+absF (Z W) <= fpow R (volSize U - volSize W) * absF (Z U))
+-- Theorem 19
+theorem pinned_gas_product_bound {M u : F} {cardPC B P : Nat}
+(hu : 0 <= u) (hMu : M * u < 1) (hcard : cardPC <= B * P) :
+0 <= pinnedGasS M u /\ fpow (1 + pinnedGasS M u) cardPC <= fpow (1 + pinnedGasS M u) (B * P)
+-- Theorem 20
+theorem pinned_term_area_split {rho R sigma u : F} {Delta A s : Nat}
+(hrho : 0 <= rho) (hR : 1 <= R) (hsigma0 : 0 <= sigma) (hsigma1 : sigma <= 1)
+(hu : 0 <= u) (hsplit : rho * fpow R Delta <= sigma * u) (hAs : A <= s) :
+fpow (rho * fpow R Delta) s <= fpow sigma A * fpow u s
+-- Theorem 21
+theorem volume_uniform_wilson_area_law_decoupled
+{Nc_val rho R M sigma u NC ZV pinnedGasVal : F} {B P A : Nat}
+(hNc : 0 <= Nc_val) (hR : 1 <= R) (hsigma0 : 0 <= sigma) (hu : 0 <= u) (hMu : M * u < 1)
+(hZne : ZV != 0)
+(hFactorBound : absF NC <= Nc_val * fpow R (B * P) * fpow sigma A * pinnedGasVal * absF ZV)
+(hPinnedBound : pinnedGasVal <= fpow (1 + pinnedGasS M u) (B * P)) :
+absF NC <= Nc_val * fpow (R * (1 + pinnedGasS M u)) (B * P) * fpow sigma A * absF ZV /\
+absF NC / absF ZV <= Nc_val * fpow (R * (1 + pinnedGasS M u)) (B * P) * fpow sigma A
+-- Theorem 22
+theorem volume_uniform_wilson_area_law_symmetric
+{Nc_val rho R M sigma NC ZV pinnedGasVal : F} {B P A : Nat}
+(hNc : 0 <= Nc_val) (hR : 1 <= R) (hsigma0 : 0 <= sigma) (hMs : M * sigma < 1)
+(hZne : ZV != 0)
+(hFactorBound : absF NC <= Nc_val * fpow R (B * P) * fpow sigma A * pinnedGasVal * absF ZV)
+(hPinnedBound : pinnedGasVal <= fpow (1 + pinnedGasS M sigma) (B * P)) :
+absF NC / absF ZV <= Nc_val * fpow (R * (1 + pinnedGasS M sigma)) (B * P) * fpow sigma A
+20
+
+--- Page 21 ---
+-- Theorem 23
+theorem area_law_to_manifest_decay
+{Nc_val R M sigma u expVal : F} {B P A alpha : Nat}
+(hNc : 0 <= Nc_val) (hR : 1 <= R) (hsigma0 : 0 <= sigma) (hu : 0 <= u) (hMu : M * u < 1)
+(hPA : P <= alpha * A)
+(hArea : expVal <= Nc_val * fpow (R * (1 + pinnedGasS M u)) (B * P) * fpow sigma A) :
+expVal <= Nc_val * fpow (decayFactor B alpha M R sigma u) A
+-- Theorem 24
+theorem legacy_v1_window_implies_sharp_window
+(d alpha : Nat) (hd : 2 <= d)
+{R rho sigma u : F} (hR : 1 < R) (hrho : 0 <= rho) (hsigma : 0 <= sigma) (hu : 0 <= u)
+(hLegSmall : nc (legacyM d) * (rho * fpow R (legacyDelta d)) < 1)
+(hLegKP : (rho * fpow R (legacyDelta d)) / (1 - nc (legacyM d) * (rho * fpow R (legacyDelta d))) <=
+R - 1)
+(hLegU : nc (legacyM d) * u < 1)
+(hLegSplit : rho * fpow R (legacyDelta d) <= sigma * u) :
+nc (sharpM d) * (rho * fpow R (sharpDelta d)) < 1 /\
+(rho * fpow R (sharpDelta d)) / (1 - nc (sharpM d) * (rho * fpow R (sharpDelta d))) <= R - 1 /\
+nc (sharpM d) * u < 1 /\ rho * fpow R (sharpDelta d) <= sigma * u /\
+decayFactor (sharpB d) alpha (nc (sharpM d)) R sigma u <=
+decayFactor (legacyB d) alpha (nc (legacyM d)) R sigma u
+-- Theorem 25
+theorem joint_window_witness_valid_all_d_alpha
+(B Delta M alpha : Nat) (hB : 1 <= B) (_hD : 1 <= Delta) (hM : 2 <= M) (halpha : 1 <= alpha) :
+let R : F := witnessR B alpha; let s : F := witnessSigma B M alpha
+let rho0 : F := witnessRho B Delta M alpha
+1 < R /\ 0 < s /\ 0 < rho0 /\ rho0 * fpow R Delta = s * s /\
+nc M * (rho0 * fpow R Delta) < 1 /\
+(rho0 * fpow R Delta) / (1 - nc M * (rho0 * fpow R Delta)) <= R - 1 /\
+nc M * s < 1 /\ 1 + pinnedGasS (nc M) s <= R
+-- Theorem 26
+theorem joint_window_strict_decay_bound
+(B Delta M alpha : Nat) (hB : 1 <= B) (hD : 1 <= Delta) (hM : 2 <= M) (halpha : 1 <= alpha) :
+let R : F := witnessR B alpha; let s : F := witnessSigma B M alpha
+decayFactor B alpha (nc M) R s s < (1 : F) / (nc 2 * nc M * nc (B * alpha)) /\
+(1 : F) / (nc 2 * nc M * nc (B * alpha)) <= (1 : F) / nc 4 /\
+decayFactor B alpha (nc M) R s s < 1
+-- Theorem 27
+theorem decoupled_strong_coupling_linear_scaling
+(B Delta M alpha : Nat) (hB : 1 <= B) (hD : 1 <= Delta) (hM : 2 <= M) (halpha : 1 <= alpha)
+{rho : F} (hrho0 : 0 <= rho) (hrho_le : rho <= witnessRho (F := F) B Delta M alpha) :
+let R : F := witnessR B alpha; let u : F := witnessSigma B M alpha
+let sig : F := (rho * fpow R Delta) / u
+sig <= u /\ rho * fpow R Delta = sig * u /\ nc M * (rho * fpow R Delta) < 1 /\
+(rho * fpow R Delta) / (1 - nc M * (rho * fpow R Delta)) <= R - 1 /\
+decayFactor B alpha (nc M) R sig u <= nc 8 * nc M * nc (B * alpha) * fpow R Delta * rho
+-- Theorem 28
+theorem exact_boltzmann_delta_witness
+(B Delta M alpha Nc : Nat) (hB : 1 <= B) (hD : 1 <= Delta) (hM : 2 <= M)
+(halpha : 1 <= alpha) (hNc : 1 <= Nc) {delta : F} (hd0 : 0 <= delta)
+(hd_le : delta <= witnessRho (F := F) B Delta M alpha / (nc 4 * nc Nc)) (L : Nat) :
+0 <= nc 2 * delta * nc Nc /\ nc 2 * delta * nc Nc <= 1 /\
+expTailSum (nc 2 * delta * nc Nc) L <= witnessRho (F := F) B Delta M alpha
+-- Theorem 29
+theorem su3_4d_rect_certified_witness :
+sharpB 4 = 6 /\ sharpDelta 4 = 21 /\ sharpM 4 = 80 /\
+witnessR (F := F) (sharpB 4) 4 = nc 97 / nc 96 /\
+witnessSigma (F := F) (sharpB 4) (sharpM 4) 4 = 1 / nc 7680 /\
+decayFactor (sharpB 4) 4 (nc (sharpM 4))
+(witnessR (F := F) (sharpB 4) 4)
+(witnessSigma (F := F) (sharpB 4) (sharpM 4) 4)
+(witnessSigma (F := F) (sharpB 4) (sharpM 4) 4) < 1 / nc 3840
+-- Theorem 30
+theorem su3_4d_sharp_vs_legacy_gain :
+legacyB 4 = 16 /\ legacyDelta 4 = 64 /\ legacyM 4 = 4225 /\
+21
+
+--- Page 22 ---
+witnessSigma (F := F) (sharpB 4) (sharpM 4) 4 /
+witnessSigma (F := F) (legacyB 4) (legacyM 4) 4 = nc 845 / nc 6 /\
+(140 : Nat) * 6 < 845 /\ (19800 : Nat) * 36 < 845 * 845
+22

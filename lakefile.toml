@@ -1,0 +1,11 @@
+name = "wilson-area-law"
+version = "1.0.0"
+defaultTargets = ["WilsonAreaLaw", "AuditAxioms"]
+
+[[lean_lib]]
+name = "WilsonAreaLaw"
+srcDir = "lean"
+
+[[lean_lib]]
+name = "AuditAxioms"
+srcDir = "lean"

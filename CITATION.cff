@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+title: "A Machine-Checked Volume-Uniform Wilson-Loop Area Law via Finite-Volume Cluster Recursion and Joint Constructive Non-Vacuity"
+message: "If you use this manuscript, Lean 4.36.0 formalization, or verification suite, please cite it using these metadata."
+type: software
+authors:
+  - family-names: Eriksson
+    given-names: Lluis
+    affiliation: "Independent Researcher, Östersund, Sweden"
+    email: editor@airr.science
+version: "v1.0.0"
+date-released: "2026-12-07"
+license: MIT
+repository-code: "https://github.com/lluiseriksson/wilson-area-law-cluster-lean-v2"
+url: "https://airr.science/papers/ARR-2026-2ZQ6F57N2H8MG91V/"
+identifiers:
+  - type: other
+    value: "ARR-2026-2ZQ6F57N2H8MG91V"
+    description: "AIRR.SCIENCE canonical record identifier (v2)"
+keywords:
+  - Mathematical Physics
+  - lattice gauge theory
+  - Wilson loop
+  - area law
+  - cluster expansion
+  - Lean 4
+  - formal verification
