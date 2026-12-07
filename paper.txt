@@ -229,23 +229,27 @@ d≥ 2, and let C be a planar L×T rectangular loop in the (1, 2)-coordinate pla
 (i) On the open box {0,...,N}d (1 ≤L,T ≤N), A(C) = LT.
 (ii) On the periodic torus (Z/N Z)d (N ≥ 3, 1 ≤L,T ≤N − 1), A(C) = min(LT,N 2 −LT );
 in particular A(C) = LT whenever 2LT ≤N 2.
-(iii) Whenever A(C) = LT, the perimeter-to-area ratio satisfies P (C) = 2(L + T ) ≤ 4A(C)
-for all L,T ≥ 1 and P (C) ≤ 2A(C) for all L,T ≥ 2.
+(iii) On both open boxes (1 ≤L,T ≤N) and periodic tori (N ≥ 3, 1 ≤L,T ≤N − 1), every
+planar rectangle satisfies P (C) = 2(L + T ) ≤ 4A(C) unconditionally, and P (C) ≤ 2A(C)
+whenever L,T ≥ 2.
 Proof. Let s0 be the indicator 2-chain of the LT interior plaquettes of C in the (1, 2)-plane,
 so ∂2s0 = [C] and # supp(s0) = LT. Let π : ΛN → Λ(2) N be the cellular coordinate projection
 onto the first two coordinates (onto {0,...,N}2 or (Z/N Z)2). Because π is a cellular map that
 collapses every plaquette involving a direction µ≥ 3 to a degenerate cell, the induced chain
 map π∗ satisfies ∂2(π∗s) = π∗(∂2s) = π∗([C]) = [C] and # supp(π∗s) ≤ # supp(s) for every
 filling 2-chain s of [C].
-Thus z := π∗s−s0 ∈ ker(∂2) on the 2D complex Λ(2) N . On the open grid {0,...,N}2,
-∂2z = 0 forces z to vanish on every boundary plaquette and inductively on every interior
-plaquette, so z = 0 and # supp(s) ≥ # supp(s0) = LT. On the 2-torus (Z/N Z)2, every
-edge is shared by exactly two plaquettes with opposite signs in ∂2, so ∂2z = 0 forces z to
-be constant: z = c· 1T2 N for some c ∈ Z/NcZ. For c = 0, # supp(π∗s) = LT; for c = −1
-(mod Nc), π∗s vanishes on the interior and equals −1 on the N 2 −LT exterior plaquettes,
-giving # supp(π∗s) = N 2 −LT; for c /∈{0,−1}, π∗s is nonzero on all N 2 plaquettes. Hence
-A(C) = min(LT,N 2 −LT ) on (Z/N Z)d, which equals LT when 2LT ≤ N 2 (Theorem 5).
-Statement (iii) follows from L + T ≤ 2LT (and L + T ≤LT for L,T ≥ 2, Theorem 4).
+Thus z := π∗s−s0 ∈ ker(∂2) on the 2D complex Λ(2) N . On the open grid {0,...,N}2, ∂2z = 0
+forces z to vanish on every boundary plaquette and inductively on every interior plaquette, so
+z = 0 and # supp(s) ≥ # supp(s0) = LT. On the 2-torus (Z/N Z)2, every edge is shared by
+exactly two plaquettes with opposite signs in ∂2, so ∂2z = 0 forces z to be constant: z = c· 1T2 N
+for some c∈ Z/NcZ. For c = 0, # supp(π∗s) = LT; for c = −1 (mod Nc), π∗s vanishes on the
+interior and equals −1 on the N 2 −LT exterior plaquettes, giving # supp(π∗s) = N 2 −LT;
+for c /∈{0,−1}, π∗s is nonzero on all N 2 plaquettes. Hence A(C) = min(LT,N 2 −LT ) on
+(Z/N Z)d, which equals LT when 2LT ≤N 2 (Theorem 5). For statement (iii), when A(C) = LT
+we have 2(L + T ) ≤ 4LT for all L,T ≥ 1 and 2(L + T ) ≤ 2LT for L,T ≥ 2 (Theorem 4); on
+a periodic torus with 2LT >N 2 (so A(C) = N 2 −LT), 1 ≤L,T ≤N − 1 gives N 2 −LT ≥
+N 2 − (N− 1)2 = 2N− 1, whereas P (C) = 2(L + T ) ≤ 4(N− 1) < 2(2N− 1) ≤ 2A(C) ≤ 4A(C)
+(machine-checked as Theorem 5).
 5
 
 --- Page 6 ---
@@ -309,8 +313,8 @@ S(M,u) := u 1 −Mu (0 ≤u<M−1). (11)
 --- Page 7 ---
 Theorem 3.1 (Volume-uniform Wilson-loop area law: decoupled and symmetric forms). Let
 ρ≥ 0 denote either the exact Boltzmann effective activity ρ(δ) = e2δNc − 1 or the linearized
-activity ρlin(δ) = 2δNc. Suppose real parameters R > 1, σ ∈ (0, 1], and u∈ (0,M−1) satisfy
-the three explicit cluster-expansion and activity-split inequalities:
+activity ρlin(δ) = 2δNc. Suppose real parameters R> 1, σ∈ [0, 1], and u∈ [0,M−1) satisfy the
+three explicit cluster-expansion and activity-split inequalities:
 MρR∆ < 1, ρR∆
 1 −MρR∆ ≤R− 1, (12)
 Mu< 1, ρR∆ ≤σu. (13)
@@ -334,8 +338,9 @@ R
 ))Bα
 . (16)
 (i) On every closed loop C satisfying P (C) ≤αA(C),
-⏐⏐⟨tr WC⟩N ⏐⏐ ≤ Nc ·γA(C) eff = Nc ·e−τA(C), τ := − log γeff, (17)
-yielding a strictly positive volume-uniform string tension τ > 0 whenever γeff < 1.
+⏐⏐⟨tr WC⟩N ⏐⏐ ≤ Nc ·γA(C) eff = Nc ·e−τA(C), τ := − log γeff ∈ (0, +∞], (17)
+yielding a strictly positive volume-uniform string tension τ > 0 whenever γeff < 1 (with
+the convention τ = +∞ when σ = γeff = 0 and A(C) ≥ 1).
 (ii) (Monotonicity transfer from v1.) For every d ≥ 2 and α ≥ 1, any parameter tuple
 (R,ρ,σ,u) satisfying (12)–(13) for v1’s legacy triple (4d, 16d, (16d + 1)2) automatically
 satisfies (12)–(13) for the sharp triple (Bd, ∆d,Md), with γsharp eff ≤γlegacy eff .
@@ -623,32 +628,34 @@ R(1 + S(M,u))
 u = 8MBαR∆ ·ρ
 (Theorem 27). Substituting ρ(δ) ≤ 2β for β ∈ (0,β0] gives γeff ≤ 16MBαR∆β and (21).
 5 Standalone Zero-Mathlib Lean 4.36.0 Formalization
-The entire algebraic, combinatorial, inductive, and constructive-witness core of Sections 2–4 has
-been formalized in Lean 4.36.0 [1] using only Lean’s built-in core modules Init.Grind.Ring
-and Init.Grind.Ordered—with zero Mathlib dependency, zero sorry, zero compiler warnings
-under -DwarningAsError=true, zero native_decide, and zero custom axioms. Every ordered-
-field theorem is polymorphic over any [Field F] [LE F] [LT F] [Std.IsLinearOrder F]
-[Std.LawfulOrderLT F] [OrderedRing F], and therefore applies simultaneously to R and
-Q.
+The scalar ordered-field, arithmetic, inductive cluster-ratio, end-to-end area-law assembly,
+and constructive-witness core of Sections 2–4 has been formalized in Lean 4.36.0 [1] using
+only Lean’s built-in core modules Init.Grind.Ring and Init.Grind.Ordered—with zero
+Mathlib dependency, zero sorry, zero compiler warnings under -DwarningAsError=true,
+zero native_decide, and zero custom axioms. Every ordered-field theorem is polymorphic
+over any [Field F] [LE F] [LT F] [Std.IsLinearOrder F] [Std.LawfulOrderLT F]
+[OrderedRing F], and therefore applies simultaneously to R and Q.
 5.1 Explicit formalization boundary
 To preserve strict audit transparency, we delineate the exact boundary between what is
 checked by the Lean 4.36.0 kernel in lean/WilsonAreaLaw.lean and what is proved in prose
 in Sections 2–4:
 • Machine-checked in standalone Lean 4.36.0 (30 audited theorems): hypercubic
-incidence floors and sharp-vs.-legacy strict improvements (Theorems 1–2); forbidden-set
-and punctured-neighborhood cardinality bounds (Theorem 3); planar rectangle perimeter-
-to-area ratios and torus minimal area simplification (Theorems 4–5); abstract Z/NcZ
-chain-area selection bound (Theorem 6); factorial lower bound k! ≥ 2k−1, ordered-field
+incidence floors and sharp-vs.-legacy strict arithmetic improvements (Theorems 1–2);
+union-bound cardinality arithmetic for |F(C,S0)| and punctured neighborhoods (The-
+orem 3); planar rectangle perimeter-to-area ratios and periodic-torus minimal area /
+unconditional P ≤ 4 min(LT,N 2 −LT ) bounds (Theorems 4–5); abstract Z/NcZ chain-
+area minimality transitivity (Theorem 6); factorial lower bound k! ≥ 2k−1, ordered-field
 power monotonicity, geometric and polymer tree-sum bounds, Bernoulli’s inequality,
 universal (1 + (4k)−1)2k < 16/9 < 2, and Boltzmann Taylor partial-sum dominance∑L
 k=1 yk/k! ≤ 2y (Theorems 7–13); reverse triangle inequality, single-step Dobrushin
 closure, full strong induction on |V| proving ZV ̸= 0 and volume-uniform telescoping
 |ZW|≤R|V|−|W||ZV|, and pinned-gas product monotonicity (Theorems 14–19); activity
-split, decoupled and symmetric volume-uniform area laws, manifest geometric decay,
-and v1-to-sharp monotonicity transfer (Theorems 20–24); universal joint constructive
-non-vacuity, universal γeff < (2MBα)−1 ≤ 1/4, decoupled linear-in-ρ scaling, Boltzmann
-δ-window bridge, and exact 4D SU(3) certified benchmarks and gain ratios (Theorems 25–
-30).
+split, end-to-end Lean composition of Theorems 18, 19, and 20 proving ZVfull ̸= 0 and
+the decoupled/symmetric volume-uniform area laws directly from the abstract pinning,
+loop-tagged, dichotomy, and pinned-gas hypotheses, manifest geometric decay, and v1-to-
+sharp monotonicity transfer (Theorems 20–24); universal joint constructive non-vacuity,
+universal γeff < (2MBα)−1 ≤ 1/4, decoupled linear-in-ρ scaling, Boltzmann δ-window
+bridge, and exact 4D SU(3) certified benchmarks and gain ratios (Theorems 25–30).
 12
 
 --- Page 13 ---
@@ -659,9 +666,9 @@ Table 1: Complete 30-theorem traceability ledger for lean/WilsonAreaLaw.lean
 # Lean identifier Paper reference Role in proof chain Axioms
 1 sharp_incidence_pos Prop. 2.2(iv) Bd ≥ 2, ∆d ≥ 5, Md ≥ 16 (d≥ 2) A3
 2 sharp_beats_legacy_incidence Prop. 2.2(iv) Sharp < legacy (4d, 16d, (16d + 1)2) A3
-3 forbidden_set_cardinality_bound Sec. 4 |F(C,S0)|≤BP + ∆s, |N[γ] \{q}|≤ ∆m− 1 A2
+3 forbidden_set_cardinality_bound Sec. 4 Union-bound arithmetic for |F(C,S0)| & |N[γ]|− 1 A2
 4 rect_perimeter_area_ratio Prop. 2.5(iii) 2(L + T ) ≤ 4LT (L,T ≥ 1) and ≤ 2LT (L,T ≥ 2) A2
-5 torus_min_area_eq_interior Prop. 2.5(ii) min(LT,N2 −LT ) = LT when 2LT ≤N2 A2
+5 torus_min_area_eq_interior Prop. 2.5(ii)–(iii) min(LT,N2 −LT ) = LT (2LT ≤N2) & P ≤ 4 min A3
 6 chain_area_selection_bound Lem. 2.4 Minimal filling area A(C) ≤|S0| ∅
 7 fact_ge_two_pow_pred Lem. 2.6(ii) 2k−1 ≤k! for all k≥ 1 A2
 8 fpow_order_properties Sec. 4 Monotonicity of an for a≤ 1 and b≥ 1 A3
@@ -683,8 +690,8 @@ k=1 yk/k! ≤ 2y for 0 ≤y≤ 1 A3
 18 finite_volume_z_nonzero_and_ratio_uniform Thm. 4.3 Strong induction on |V|: ZV ̸= 0 & ratio bound A3
 19 pinned_gas_product_bound Lem. 4.4 (1 + S(M,u))|PC |≤ (1 + S(M,u))BP A3
 20 pinned_term_area_split Thm. 3.1 ρR∆ ≤σu,A≤s =⇒ (ρR∆)s ≤σAus A3
-21 volume_uniform_wilson_area_law_decoupled Thm. 3.1(ii) Decoupled volume-uniform Wilson area law A3
-22 volume_uniform_wilson_area_law_symmetric Thm. 3.1(iii) Symmetric u = σ specialization A3
+21 volume_uniform_wilson_area_law_decoupled Thm. 3.1(i)–(ii) End-to-end composition of Thms. 18–20 (decoupled) A3
+22 volume_uniform_wilson_area_law_symmetric Thm. 3.1(iii) End-to-end symmetric u = σ specialization A3
 23 area_law_to_manifest_decay Thm. 3.2(i) Repackaging P ≤αA =⇒ NcγA eff A3
 24 legacy_v1_window_implies_sharp_window Thm. 3.2(ii) v1 legacy tuple =⇒ sharp tuple & better γeff A3
 25 joint_window_witness_valid_all_d_alpha Thm. 3.3(i) Universal joint constructive witness validity A3
@@ -699,11 +706,13 @@ k=1(2δNc)k/k! ≤ρ0 A3
 analytic limit passage): (a) construction of normalized Haar product measure µN
 on SU(Nc)E and Fubini / dominated-convergence interchange for the shifted Cauchy
 product (Lemmas 2.4 and 2.6); (b) cellular projection homology ker(∂2) on {0,...,N}2
-and (Z/N Z)2 (Proposition 2.5); (c) bijective Dyck-word DFS tree encoding of connected
-subsets of Gplaq and exact set-level bijection for loop-tagged factorization and polymer
-pinning (Proposition 2.2(iii), Lemma 4.1, Proposition 4.2, and Lemma 4.4); and (d) pas-
-sage from finite partial sums ∑L k=1 yk/k! to ey − 1 and from geometric decay γA eff to e−τA
-via real log / exp.
+and (Z/N Z)2 (Proposition2.5); (c)concretehypercubiclatticeedge-to-plaquetteincidence
+Bd = 2(d− 1) and closed neighborhood count ∆d = 8d− 11 on {0,...,N}d and (Z/N Z)d,
+bijective Dyck-word DFS tree encoding of connected subsets of Gplaq, and set-level
+bijections for loop-tagged factorization, polymer pinning, and pinned-gas resummation
+(Proposition 2.2(i)–(iii), Lemma 4.1, Proposition 4.2, and Lemma 4.4); and (d) passage
+from finite partial sums ∑L k=1 yk/k! to ey − 1 and from geometric decay γA eff to e−τA via
+real log / exp.
 • Relation to v1’s external Mathlib development: Version 1 [3] summarized a larger
 Mathlib-based repository containing measure-theoretic and Kotecký–Preiss modules; we
 do not rely on or claim to re-verify that external repository here. Every claim certified in
@@ -713,10 +722,10 @@ verification code in the companion MIT repository.
 marks
 To independently cross-check both the concrete lattice geometry left outside the zero-
 Mathlib Lean core and the exact numerical evaluations of Theorems 3.3–3.4, we provide an
-AST-audited zero-float Python/SymPy verification suite (src/ast_zero_float_audit.py,
 13
 
 --- Page 14 ---
+AST-audited zero-float Python/SymPy verification suite (src/ast_zero_float_audit.py,
 src/exact_verify.py, and tests/test_wilson_area_law.py). The AST auditor statically
 enforces that neither exact_verify.py nor the test suite contains any floating-point literal,
 float() conversion, .evalf() call, or numerical floating-point library import (math, numpy,
@@ -766,15 +775,15 @@ Table 2: Certified exact rational joint non-vacuity witnesses (Theorem 3.3) for 
 exact Fraction arithmetic in data/verification_certificates.json with zero floating-
 point operations.
 d Mode (B, ∆,M) R σ β0 = ρ0/2 γeff τmin βsharp 0 /βv1 0
-2 Sharp v2 (2, 5, 16) 33/32 1/512 1.6353 × 10−6 2.5388 × 10−3 5.976038 8.152 × 104
+2 Sharp v2 (2, 5, 16) 33/32 1/512 1.6353 × 10−6 2.5388 × 10−3 5.976038 8.1520 × 104
 2 Legacy v1 (8, 32, 1089) 129/128 1/139392 2.0060 × 10−11 9.2047 × 10−6 11.595785 —
-3 Sharp v2 (4, 13, 48) 65/64 1/3072 4.3310 × 10−8 4.1938 × 10−4 7.776726 2.362 × 104
+3 Sharp v2 (4, 13, 48) 65/64 1/3072 4.3310 × 10−8 4.1938 × 10−4 7.776726 2.3621 × 104
 3 Legacy v1 (12, 48, 2401) 193/192 1/460992 1.8335 × 10−12 2.7838 × 10−6 12.791680 —
-4 Sharp v2 (6, 21, 80) 97/96 1/7680 6.8192 × 10−9 1.6750 × 10−4 8.694510 2.048 × 104
+4 Sharp v2 (6, 21, 80) 97/96 1/7680 6.8192 × 10−9 1.6750 × 10−4 8.694510 2.0476 × 104
 4 Legacy v1 (16, 64, 4225) 257/256 1/1081600 3.3302 × 10−13 1.1866 × 10−6 13.644379 —
-5 Sharp v2 (8, 29, 112) 129/128 1/14336 1.9413 × 10−9 8.9681 × 10−5 9.319251 2.197 × 104
+5 Sharp v2 (8, 29, 112) 129/128 1/14336 1.9413 × 10−9 8.9681 × 10−5 9.319251 2.1967 × 104
 5 Legacy v1 (20, 80, 6561) 321/320 1/2099520 8.8374 × 10−14 6.1136 × 10−7 14.307570 —
-6 Sharp v2 (10, 37, 144) 161/160 1/23040 7.4797 × 10−10 5.5784 × 10−5 9.794018 2.507 × 104
+6 Sharp v2 (10, 37, 144) 161/160 1/23040 7.4797 × 10−10 5.5784 × 10−5 9.794018 2.5066 × 104
 6 Legacy v1 (24, 96, 9409) 385/384 1/3613056 2.9839 × 10−14 3.5527 × 10−7 14.850362 —
 2 3 4 5 6
 Spacetime dimension d
@@ -811,11 +820,11 @@ Reproducibilityandpublicartifacts. AllLean4.36.0files, exactzero-floatPython/Sym
 scripts, pytest tests, generated certificates, figures, and manuscript sources are publicly released
 under the MIT license (manuscript under CC-BY-4.0, data under CC0-1.0) at:
 https://github.com/lluiseriksson/wilson-area-law-cluster-lean-v2 (release tag
-v1.0.0)
+v1.0.1)
 and archived at https://airr.science/papers/ARR-2026-2ZQ6F57N2H8MG91V/. Every
-claim is independently reproducible via:
-cd lean && lean -DwarningAsError=true -o WilsonAreaLaw.olean WilsonAreaLaw.lean
-LEAN_PATH=. lean -DwarningAsError=true AuditAxioms.lean
+claim is independently reproducible from the repository root via:
+(cd lean && lean -DwarningAsError=true -o WilsonAreaLaw.olean WilsonAreaLaw.lean &&
+LEAN_PATH=. lean -DwarningAsError=true AuditAxioms.lean)
 python src/ast_zero_float_audit.py
 python src/exact_verify.py
 pytest -W error -v
@@ -823,9 +832,11 @@ GitHub Actions CI executes the exact commands above on every commit and release 
 15
 
 --- Page 16 ---
-Table 3: Certified 4D SU(Nc) string-tension lower bounds τdec(β) (Theorem 3.4, log(1/β) slope)
-vs. τsym(β) (u = σ, 1 2 log(1/β) slope) for planar rectangles with α = 4 (L,T ≥ 1) and α = 2
-(L,T ≥ 2). Each decade in ρ0/ρ adds log 10 ≈ 2.3026 to τdec versus 1 2 log 10 ≈ 1.1513 to τsym.
+Table 3: Certified 4D SU(Nc) string-tension lower bounds τdec(β) (evaluated via the exact
+rational decay factor (16) at the Theorem 3.4 assignment σ(ρ) = ρR∆/u with ρ = 2β,
+strictly sharper than the closed-form bound (20)) vs. τsym(β) (u = σ, 1 2 log(1/β) slope) for
+planar rectangles with α = 4 (L,T ≥ 1) and α = 2 (L,T ≥ 2). Each decade in ρ0/ρ adds
+log 10 ≈ 2.3026 to τdec versus 1 2 log 10 ≈ 1.1513 to τsym.
 4D, α = 4 (all L,T ≥ 1) 4D, α = 2 (L,T ≥ 2)
 ρ0/ρ β τdec τsym β τdec τsym
 1 6.819 × 10−9 8.694510 8.694510 2.199 × 10−8 8.002605 8.002605
@@ -864,11 +875,11 @@ Science, pages 625–635. Springer, 2021.
 [2] Roland L. Dobrushin. Estimates of semi-invariants for the Ising model at low temperatures.
 In Topics in Statistical and Theoretical Physics, volume 177 of American Mathematical
 Society Translations, Series 2, pages 59–81. American Mathematical Society, 1996.
-[3] Lluis Eriksson. A machine-checked volume-uniform Wilson-loop area law via a formalized
-cluster expansion (v1). AIRR.SCIENCE Record ARR-2026-2ZQ6F57N2H8MG91V, 2026.
 16
 
 --- Page 17 ---
+[3] Lluis Eriksson. A machine-checked volume-uniform Wilson-loop area law via a formalized
+cluster expansion (v1). AIRR.SCIENCE Record ARR-2026-2ZQ6F57N2H8MG91V, 2026.
 [4] Lluis Eriksson. A machine-verified bijective proof of the rooted child-factorial Cata-
 lan identity over spanning trees of the complete graph. AIRR.SCIENCE Record
 ARR-2026-70YEZS0RW882CVNM, 2026.
@@ -955,6 +966,9 @@ noncomputable def absF (a : F) : F :=
 
 --- Page 19 ---
 open Classical in if 0 <= a then a else -a
+def listSum : List F -> F
+| [] => 0
+| x :: xs => x + listSum xs
 All 30 Audited Theorem Signatures
 -- Theorem 1
 theorem sharp_incidence_pos (d : Nat) (hd : 2 <= d) :
@@ -963,16 +977,18 @@ theorem sharp_incidence_pos (d : Nat) (hd : 2 <= d) :
 theorem sharp_beats_legacy_incidence (d : Nat) (hd : 2 <= d) :
 sharpB d < legacyB d /\ sharpDelta d < legacyDelta d /\ sharpM d < legacyM d
 -- Theorem 3
-theorem forbidden_set_cardinality_bound (B Delta P s m : Nat) (_hD : 1 <= Delta) (_hm : 1 <= m)
-(cardF : Nat) (hF : cardF <= B * P + Delta * s)
-(cardNbhdExcl : Nat) (hN : cardNbhdExcl + 1 <= Delta * m) :
-cardF <= B * P + Delta * s /\ cardNbhdExcl <= Delta * m - 1
+theorem forbidden_set_cardinality_bound (B Delta P s m cardPC cardNbhdS0 cardF cardNbhdGamma : Nat)
+(hPC : cardPC <= B * P) (hNbS0 : cardNbhdS0 <= Delta * s) (hUnion : cardF <= cardPC + cardNbhdS0)
+(hNbG : cardNbhdGamma <= Delta * m) :
+cardF <= B * P + Delta * s /\ cardNbhdGamma - 1 <= Delta * m - 1
 -- Theorem 4
 theorem rect_perimeter_area_ratio (L T : Nat) (hL : 1 <= L) (hT : 1 <= T) :
 2 * (L + T) <= 4 * (L * T) /\ (2 <= L -> 2 <= T -> 2 * (L + T) <= 2 * (L * T))
 -- Theorem 5
-theorem torus_min_area_eq_interior (L T N : Nat) (h : 2 * (L * T) <= N * N) :
-Nat.min (L * T) (N * N - L * T) = L * T
+theorem torus_min_area_eq_interior (L T N : Nat) (hL : 1 <= L) (hT : 1 <= T)
+(hLN : L + 1 <= N) (hTN : T + 1 <= N) :
+(2 * (L * T) <= N * N -> Nat.min (L * T) (N * N - L * T) = L * T) /\
+2 * (L + T) <= 4 * Nat.min (L * T) (N * N - L * T)
 -- Theorem 6
 theorem chain_area_selection_bound {Chain : Type} (isFilling : Chain -> Prop) (suppSize : Chain -> Nat)
 (A : Nat) (hAmin : forall s, isFilling s -> A <= suppSize s)
@@ -1004,14 +1020,14 @@ theorem exp_minus_one_partial_sum_le {y : F} (hy0 : 0 <= y) (hy1 : y <= 1) (L : 
 expTailSum y L <= y * geomSum (y / nc 2) L /\ expTailSum y L <= nc 2 * y
 -- Theorem 14
 theorem abs_sub_ge_one_sub {z eta : F} (h : absF (z - 1) <= eta) (heta : eta < 1) :
+19
+
+--- Page 20 ---
 1 - eta <= absF z /\ 0 < absF z /\ z != 0
 -- Theorem 15
 theorem single_step_ratio_closure {R ZV Zrem : F} (hR : 1 < R) (hZrem : Zrem != 0)
 (hdiff : absF (ZV - Zrem) <= ((R - 1) / R) * absF Zrem) :
 ZV != 0 /\ absF Zrem <= R * absF ZV
-19
-
---- Page 20 ---
 -- Theorem 16
 theorem dobrushin_closure_of_kp_bound {R M rho : F} {Delta : Nat}
 (hR : 1 < R) (_hM : 0 <= M) (_hrho : 0 <= rho) (_hsmall : M * (rho * fpow R Delta) < 1)
@@ -1061,26 +1077,71 @@ theorem pinned_term_area_split {rho R sigma u : F} {Delta A s : Nat}
 (hrho : 0 <= rho) (hR : 1 <= R) (hsigma0 : 0 <= sigma) (hsigma1 : sigma <= 1)
 (hu : 0 <= u) (hsplit : rho * fpow R Delta <= sigma * u) (hAs : A <= s) :
 fpow (rho * fpow R Delta) s <= fpow sigma A * fpow u s
--- Theorem 21
+-- Theorem 21 (end-to-end composition of Theorems 18, 19, and 20)
 theorem volume_uniform_wilson_area_law_decoupled
-{Nc_val rho R M sigma u NC ZV pinnedGasVal : F} {B P A : Nat}
-(hNc : 0 <= Nc_val) (hR : 1 <= R) (hsigma0 : 0 <= sigma) (hu : 0 <= u) (hMu : M * u < 1)
-(hZne : ZV != 0)
-(hFactorBound : absF NC <= Nc_val * fpow R (B * P) * fpow sigma A * pinnedGasVal * absF ZV)
-(hPinnedBound : pinnedGasVal <= fpow (1 + pinnedGasS M u) (B * P)) :
-absF NC <= Nc_val * fpow (R * (1 + pinnedGasS M u)) (B * P) * fpow sigma A * absF ZV /\
-absF NC / absF ZV <= Nc_val * fpow (R * (1 + pinnedGasS M u)) (B * P) * fpow sigma A
--- Theorem 22
-theorem volume_uniform_wilson_area_law_symmetric
-{Nc_val rho R M sigma NC ZV pinnedGasVal : F} {B P A : Nat}
-(hNc : 0 <= Nc_val) (hR : 1 <= R) (hsigma0 : 0 <= sigma) (hMs : M * sigma < 1)
-(hZne : ZV != 0)
-(hFactorBound : absF NC <= Nc_val * fpow R (B * P) * fpow sigma A * pinnedGasVal * absF ZV)
-(hPinnedBound : pinnedGasVal <= fpow (1 + pinnedGasS M sigma) (B * P)) :
-absF NC / absF ZV <= Nc_val * fpow (R * (1 + pinnedGasS M sigma)) (B * P) * fpow sigma A
+{Vol Pin : Type} (volSize : Vol -> Nat) (sub : Vol -> Vol -> Prop) (Z : Vol -> F)
+(Vfull : Vol) (pinSets : List Pin) (pinSize : Pin -> Nat) (farVol : Pin -> Vol) (pinInt : Pin -> F)
+{Nc_val rho R M sigma u NC : F} {cardPC B Delta P A : Nat}
+(hNc : 0 <= Nc_val) (hR : 1 < R) (hM : 0 <= M) (hrho : 0 <= rho)
+(hsigma0 : 0 <= sigma) (hsigma1 : sigma <= 1) (hu : 0 <= u) (hMu : M * u < 1)
+(hsmall : M * (rho * fpow R Delta) < 1)
+(hkp : (rho * fpow R Delta) / (1 - M * (rho * fpow R Delta)) <= R - 1)
+(hsplit : rho * fpow R Delta <= sigma * u) (hcardPC : cardPC <= B * P)
+(hEmpty : forall V, volSize V = 0 -> Z V = 1)
+(hNonEmpty : forall V, 0 < volSize V -> exists Vrem, sub Vrem V /\ volSize Vrem + 1 = volSize V)
 20
 
 --- Page 21 ---
+(hStepRem : forall U W, sub W U -> volSize W < volSize U ->
+exists U’, sub W U’ /\ sub U’ U /\ volSize U’ + 1 = volSize U)
+(hEqSize : forall U W, sub W U -> volSize W = volSize U -> Z W = Z U)
+(hPinning : forall V Vrem, 0 < volSize V -> sub Vrem V -> volSize Vrem + 1 = volSize V ->
+(forall U, volSize U < volSize V -> Z U != 0) ->
+(forall U W, sub W U -> volSize W <= volSize U -> volSize U < volSize V ->
+absF (Z W) <= fpow R (volSize U - volSize W) * absF (Z U)) ->
+absF (Z V - Z Vrem) <= (1 / R) * polymerSum M (rho * fpow R Delta) (volSize V) * absF (Z Vrem))
+(hLoopTag : absF NC <= listSum (pinSets.map (fun s0 => absF (pinInt s0) * absF (Z (farVol s0)))))
+(hDichotomy : forall s0 in pinSets,
+(A <= pinSize s0 -> absF (pinInt s0) <= Nc_val * fpow rho (pinSize s0)) /\
+(not (A <= pinSize s0) -> absF (pinInt s0) = 0))
+(hFarSub : forall s0 in pinSets,
+sub (farVol s0) Vfull /\ volSize (farVol s0) <= volSize Vfull /\
+volSize Vfull - volSize (farVol s0) <= B * P + Delta * pinSize s0)
+(hPinnedGas : listSum (pinSets.map (fun s0 => fpow u (pinSize s0))) <= fpow (1 + pinnedGasS M u)
+cardPC) :
+Z Vfull != 0 /\
+absF NC / absF (Z Vfull) <= Nc_val * fpow (R * (1 + pinnedGasS M u)) (B * P) * fpow sigma A
+-- Theorem 22 (end-to-end symmetric u = sigma specialization of Theorem 21)
+theorem volume_uniform_wilson_area_law_symmetric
+{Vol Pin : Type} (volSize : Vol -> Nat) (sub : Vol -> Vol -> Prop) (Z : Vol -> F)
+(Vfull : Vol) (pinSets : List Pin) (pinSize : Pin -> Nat) (farVol : Pin -> Vol) (pinInt : Pin -> F)
+{Nc_val rho R M sigma NC : F} {cardPC B Delta P A : Nat}
+(hNc : 0 <= Nc_val) (hR : 1 < R) (hM : 0 <= M) (hrho : 0 <= rho)
+(hsigma0 : 0 <= sigma) (hsigma1 : sigma <= 1) (hMs : M * sigma < 1)
+(hsmall : M * (rho * fpow R Delta) < 1)
+(hkp : (rho * fpow R Delta) / (1 - M * (rho * fpow R Delta)) <= R - 1)
+(hsplit : rho * fpow R Delta <= sigma * sigma) (hcardPC : cardPC <= B * P)
+(hEmpty : forall V, volSize V = 0 -> Z V = 1)
+(hNonEmpty : forall V, 0 < volSize V -> exists Vrem, sub Vrem V /\ volSize Vrem + 1 = volSize V)
+(hStepRem : forall U W, sub W U -> volSize W < volSize U ->
+exists U’, sub W U’ /\ sub U’ U /\ volSize U’ + 1 = volSize U)
+(hEqSize : forall U W, sub W U -> volSize W = volSize U -> Z W = Z U)
+(hPinning : forall V Vrem, 0 < volSize V -> sub Vrem V -> volSize Vrem + 1 = volSize V ->
+(forall U, volSize U < volSize V -> Z U != 0) ->
+(forall U W, sub W U -> volSize W <= volSize U -> volSize U < volSize V ->
+absF (Z W) <= fpow R (volSize U - volSize W) * absF (Z U)) ->
+absF (Z V - Z Vrem) <= (1 / R) * polymerSum M (rho * fpow R Delta) (volSize V) * absF (Z Vrem))
+(hLoopTag : absF NC <= listSum (pinSets.map (fun s0 => absF (pinInt s0) * absF (Z (farVol s0)))))
+(hDichotomy : forall s0 in pinSets,
+(A <= pinSize s0 -> absF (pinInt s0) <= Nc_val * fpow rho (pinSize s0)) /\
+(not (A <= pinSize s0) -> absF (pinInt s0) = 0))
+(hFarSub : forall s0 in pinSets,
+sub (farVol s0) Vfull /\ volSize (farVol s0) <= volSize Vfull /\
+volSize Vfull - volSize (farVol s0) <= B * P + Delta * pinSize s0)
+(hPinnedGas : listSum (pinSets.map (fun s0 => fpow sigma (pinSize s0))) <= fpow (1 + pinnedGasS M
+sigma) cardPC) :
+Z Vfull != 0 /\
+absF NC / absF (Z Vfull) <= Nc_val * fpow (R * (1 + pinnedGasS M sigma)) (B * P) * fpow sigma A
 -- Theorem 23
 theorem area_law_to_manifest_decay
 {Nc_val R M sigma u expVal : F} {B P A alpha : Nat}
@@ -1101,6 +1162,9 @@ nc (sharpM d) * (rho * fpow R (sharpDelta d)) < 1 /\
 (rho * fpow R (sharpDelta d)) / (1 - nc (sharpM d) * (rho * fpow R (sharpDelta d))) <= R - 1 /\
 nc (sharpM d) * u < 1 /\ rho * fpow R (sharpDelta d) <= sigma * u /\
 decayFactor (sharpB d) alpha (nc (sharpM d)) R sigma u <=
+21
+
+--- Page 22 ---
 decayFactor (legacyB d) alpha (nc (legacyM d)) R sigma u
 -- Theorem 25
 theorem joint_window_witness_valid_all_d_alpha
@@ -1146,9 +1210,6 @@ decayFactor (sharpB 4) 4 (nc (sharpM 4))
 -- Theorem 30
 theorem su3_4d_sharp_vs_legacy_gain :
 legacyB 4 = 16 /\ legacyDelta 4 = 64 /\ legacyM 4 = 4225 /\
-21
-
---- Page 22 ---
 witnessSigma (F := F) (sharpB 4) (sharpM 4) 4 /
 witnessSigma (F := F) (legacyB 4) (legacyM 4) 4 = nc 845 / nc 6 /\
 (140 : Nat) * 6 < 845 /\ (19800 : Nat) * 36 < 845 * 845

@@ -1,6 +1,6 @@
 # Verification Report — `ARR-2026-2ZQ6F57N2H8MG91V` (v2)
 
-- **Canonical PDF (`paper.pdf`) SHA-256:** `effb9699fc41c1a5f649de9d209e94bf219d069740d7ee67ccfee08b10667239`
+- **Canonical PDF (`paper.pdf`) SHA-256:** `e18ec46608ae2235fd5f73d5fe806b8dbfb026387ca28e62ac997aa12dca5a4a`
 - **Lean Toolchain:** `leanprover/lean4:v4.36.0` (standalone zero-Mathlib, `Init.Grind` only)
 - **Lean Kernel Audit:** 30/30 exported theorems compiled with `-DwarningAsError=true` (0 `sorry`, 0 warnings, 0 `native_decide`, 0 custom axioms; axioms strictly within `[propext, Classical.choice, Quot.sound]`, with `chain_area_selection_bound` axiom-free).
 - **Zero-Float AST Audit:** `python src/ast_zero_float_audit.py` PASSED on `src/exact_verify.py` and `tests/test_wilson_area_law.py`.

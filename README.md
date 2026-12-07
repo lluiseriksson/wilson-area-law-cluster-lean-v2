@@ -2,7 +2,7 @@
 
 - **Author:** Lluis Eriksson (Independent Researcher, Östersund, Sweden — `editor@airr.science`)
 - **AIRR.SCIENCE Record:** [`ARR-2026-2ZQ6F57N2H8MG91V` (v2)](https://airr.science/papers/ARR-2026-2ZQ6F57N2H8MG91V/)
-- **Release Tag:** `v1.0.0`
+- **Release Tag:** `v1.0.1`
 - **License:** Code & Lean 4.36.0 (`MIT`), Manuscript (`CC-BY-4.0`), Data & Metadata (`CC0-1.0`)
 
 ## Summary
@@ -22,9 +22,7 @@ We present a self-contained proof and standalone, zero-Mathlib Lean 4.36.0 forma
 ## Verification Commands
 
 ```bash
-cd lean && lean -DwarningAsError=true -o WilsonAreaLaw.olean WilsonAreaLaw.lean
-LEAN_PATH=. lean -DwarningAsError=true AuditAxioms.lean
-cd ..
+(cd lean && lean -DwarningAsError=true -o WilsonAreaLaw.olean WilsonAreaLaw.lean && LEAN_PATH=. lean -DwarningAsError=true AuditAxioms.lean)
 python src/ast_zero_float_audit.py
 python src/exact_verify.py
 pytest -W error -v

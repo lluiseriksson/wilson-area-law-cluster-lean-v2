@@ -57,14 +57,14 @@ theorem sharp_beats_legacy_incidence (d : Nat) (hd : 2 ≤ d) :
     grind
   omega
 
-/-- Theorem 3: Cardinality bounds for the forbidden set F(C, S_0) and punctured polymer neighborhood N[gamma] \ {q}. -/
-theorem forbidden_set_cardinality_bound (B Δ P s m : Nat) (_hΔ : 1 ≤ Δ) (_hm : 1 ≤ m)
-    (cardF : Nat) (hF : cardF ≤ B * P + Δ * s)
-    (cardNbhdExcl : Nat) (hN : cardNbhdExcl + 1 ≤ Δ * m) :
-    cardF ≤ B * P + Δ * s ∧ cardNbhdExcl ≤ Δ * m - 1 := by
-  exact ⟨hF, by omega⟩
+/-- Theorem 3: Union-bound cardinality of F(C, S_0) = P_C u N[S_0] and punctured polymer neighborhood |N[gamma] \ {q}| <= Delta*m - 1. -/
+theorem forbidden_set_cardinality_bound (B Δ P s m cardPC cardNbhdS0 cardF cardNbhdGamma : Nat)
+    (hPC : cardPC ≤ B * P) (hNbS0 : cardNbhdS0 ≤ Δ * s) (hUnion : cardF ≤ cardPC + cardNbhdS0)
+    (hNbG : cardNbhdGamma ≤ Δ * m) :
+    cardF ≤ B * P + Δ * s ∧ cardNbhdGamma - 1 ≤ Δ * m - 1 := by
+  exact ⟨by omega, by omega⟩
 
-/-- Theorem 4: Every L x T planar rectangle satisfies P <= 4*A for L,T >= 1 and P <= 2*A for L,T >= 2. -/
+/-- Theorem 4: Every L x T planar rectangle satisfies P <= 4*A (and P <= 2*A for L,T >= 2), and on a periodic torus (Z/NZ)^d (N >= 3, 1 <= L,T <= N-1) satisfies P <= 2*min(LT, N^2 - LT) whenever L,T >= 2 and P <= 4*min(LT, N^2 - LT) for all 1 <= L,T <= N-1. -/
 theorem rect_perimeter_area_ratio (L T : Nat) (hL : 1 ≤ L) (hT : 1 ≤ T) :
     2 * (L + T) ≤ 4 * (L * T) ∧ (2 ≤ L → 2 ≤ T → 2 * (L + T) ≤ 2 * (L * T)) := by
   refine ⟨?_, ?_⟩
@@ -80,10 +80,28 @@ theorem rect_perimeter_area_ratio (L T : Nat) (hL : 1 ≤ L) (hT : 1 ≤ T) :
       omega
     omega
 
-/-- Theorem 5: On a periodic torus (Z/NZ)^d with 2*L*T <= N^2, the minimal filling area equals the interior area L*T. -/
-theorem torus_min_area_eq_interior (L T N : Nat) (h : 2 * (L * T) ≤ N * N) :
-    Nat.min (L * T) (N * N - L * T) = L * T := by
-  exact Nat.min_eq_left (by omega)
+/-- Theorem 5: On a periodic torus (Z/NZ)^d (N >= 3, 1 <= L,T <= N-1), min(LT, N^2 - LT) = LT when 2LT <= N^2, and unconditionally 2*(L+T) <= 4*min(LT, N^2 - LT). -/
+theorem torus_min_area_eq_interior (L T N : Nat) (hL : 1 ≤ L) (hT : 1 ≤ T)
+    (hLN : L + 1 ≤ N) (hTN : T + 1 ≤ N) :
+    (2 * (L * T) ≤ N * N → Nat.min (L * T) (N * N - L * T) = L * T) ∧
+    2 * (L + T) ≤ 4 * Nat.min (L * T) (N * N - L * T) := by
+  refine ⟨fun h => Nat.min_eq_left (by omega), ?_⟩
+  have h1 : 2 * (L + T) ≤ 4 * (L * T) := (rect_perimeter_area_ratio L T hL hT).1
+  have hsq : L * T ≤ (N - 1) * (N - 1) := Nat.mul_le_mul (by omega) (by omega)
+  have hexp : (N - 1) * (N - 1) + (2 * N - 1) = N * N := by
+    cases N with
+    | zero => omega
+    | succ m =>
+      have h1 : m + 1 - 1 = m := by omega
+      have h2 : 2 * (m + 1) - 1 = 2 * m + 1 := by omega
+      rw [h1, h2]
+      grind
+  have hcompl : 2 * (L + T) ≤ 4 * (N * N - L * T) := by omega
+  by_cases hcmp : L * T ≤ N * N - L * T
+  · have hm : Nat.min (L * T) (N * N - L * T) = L * T := Nat.min_eq_left hcmp
+    rw [hm]; exact h1
+  · have hm : Nat.min (L * T) (N * N - L * T) = N * N - L * T := Nat.min_eq_right (by omega)
+    rw [hm]; exact hcompl
 
 /-- Theorem 6: Abstract Z/N_c Z chain-area selection rule: any surviving pinned set S_0 containing a filling chain has |S_0| >= A(C). -/
 theorem chain_area_selection_bound {Chain : Type} (isFilling : Chain → Prop) (suppSize : Chain → Nat)
@@ -847,42 +865,183 @@ theorem pinned_term_area_split {rho R sigma u : F} {Δ A s : Nat}
     OrderedRing.mul_le_mul_of_nonneg_right h2 (fpow_nonneg hu s)
   grind
 
-/-- Theorem 21: Main Volume-Uniform Wilson-Loop Area Law (decoupled activity split rho*R^Delta <= sigma*u). -/
+/-- Sum of a finite list of elements in an ordered field F. -/
+def listSum : List F → F
+  | [] => 0
+  | x :: xs => x + listSum xs
+
+theorem listSum_le_listSum {α : Type} (f g : α → F) (xs : List α)
+    (h : ∀ x ∈ xs, f x ≤ g x) :
+    listSum (xs.map f) ≤ listSum (xs.map g) := by
+  induction xs with
+  | nil => simp [listSum]
+  | cons a rest ih =>
+    simp only [List.map_cons, listSum]
+    have h0 : f a ≤ g a := h a (List.Mem.head _)
+    have htail := ih (fun x hx => h x (List.Mem.tail _ hx))
+    grind
+
+omit [LE F] [LT F] [Std.IsLinearOrder F] [Std.LawfulOrderLT F] [OrderedRing F] in
+theorem listSum_mul_left (c : F) (xs : List F) :
+    listSum (xs.map (fun x => c * x)) = c * listSum xs := by
+  induction xs with
+  | nil => simp [listSum]; grind
+  | cons a rest ih =>
+    simp only [List.map_cons, listSum, ih]
+    grind
+
+/-- Theorem 21: Main End-to-End Volume-Uniform Wilson-Loop Area Law (decoupled split rho*R^Delta <= sigma*u), composing Theorems 18, 19, and 20 directly inside the Lean 4.36.0 kernel. -/
 theorem volume_uniform_wilson_area_law_decoupled
-    {Nc_val rho R M sigma u NC ZV pinnedGasVal : F} {B P A : Nat}
-    (hNc : 0 ≤ Nc_val) (hR : 1 ≤ R) (hsigma0 : 0 ≤ sigma) (hu : 0 ≤ u) (hMu : M * u < 1)
-    (hZne : ZV ≠ 0)
-    (hFactorBound : absF NC ≤ Nc_val * fpow R (B * P) * fpow sigma A * pinnedGasVal * absF ZV)
-    (hPinnedBound : pinnedGasVal ≤ fpow (1 + pinnedGasS M u) (B * P)) :
-    absF NC ≤ Nc_val * fpow (R * (1 + pinnedGasS M u)) (B * P) * fpow sigma A * absF ZV ∧
-    absF NC / absF ZV ≤ Nc_val * fpow (R * (1 + pinnedGasS M u)) (B * P) * fpow sigma A := by
-  have _ := rho
+    {Vol Pin : Type} (volSize : Vol → Nat) (sub : Vol → Vol → Prop) (Z : Vol → F)
+    (Vfull : Vol) (pinSets : List Pin) (pinSize : Pin → Nat) (farVol : Pin → Vol) (pinInt : Pin → F)
+    {Nc_val rho R M sigma u NC : F} {cardPC B Δ P A : Nat}
+    (hNc : 0 ≤ Nc_val) (hR : 1 < R) (hM : 0 ≤ M) (hrho : 0 ≤ rho)
+    (hsigma0 : 0 ≤ sigma) (hsigma1 : sigma ≤ 1) (hu : 0 ≤ u) (hMu : M * u < 1)
+    (hsmall : M * (rho * fpow R Δ) < 1)
+    (hkp : (rho * fpow R Δ) / (1 - M * (rho * fpow R Δ)) ≤ R - 1)
+    (hsplit : rho * fpow R Δ ≤ sigma * u)
+    (hcardPC : cardPC ≤ B * P)
+    (hEmpty : ∀ V, volSize V = 0 → Z V = 1)
+    (hNonEmpty : ∀ V, 0 < volSize V → ∃ Vrem, sub Vrem V ∧ volSize Vrem + 1 = volSize V)
+    (hStepRem : ∀ U W, sub W U → volSize W < volSize U →
+      ∃ U', sub W U' ∧ sub U' U ∧ volSize U' + 1 = volSize U)
+    (hEqSize : ∀ U W, sub W U → volSize W = volSize U → Z W = Z U)
+    (hPinning : ∀ V Vrem, 0 < volSize V → sub Vrem V → volSize Vrem + 1 = volSize V →
+      (∀ U, volSize U < volSize V → Z U ≠ 0) →
+      (∀ U W, sub W U → volSize W ≤ volSize U → volSize U < volSize V →
+        absF (Z W) ≤ fpow R (volSize U - volSize W) * absF (Z U)) →
+      absF (Z V - Z Vrem) ≤
+        (1 / R) * polymerSum M (rho * fpow R Δ) (volSize V) * absF (Z Vrem))
+    (hLoopTag : absF NC ≤ listSum (pinSets.map (fun s0 => absF (pinInt s0) * absF (Z (farVol s0)))))
+    (hDichotomy : ∀ s0 ∈ pinSets,
+      (A ≤ pinSize s0 → absF (pinInt s0) ≤ Nc_val * fpow rho (pinSize s0)) ∧
+      (¬ A ≤ pinSize s0 → absF (pinInt s0) = 0))
+    (hFarSub : ∀ s0 ∈ pinSets,
+      sub (farVol s0) Vfull ∧ volSize (farVol s0) ≤ volSize Vfull ∧
+      volSize Vfull - volSize (farVol s0) ≤ B * P + Δ * pinSize s0)
+    (hPinnedGas : listSum (pinSets.map (fun s0 => fpow u (pinSize s0))) ≤ fpow (1 + pinnedGasS M u) cardPC) :
+    Z Vfull ≠ 0 ∧
+    absF NC / absF (Z Vfull) ≤ Nc_val * fpow (R * (1 + pinnedGasS M u)) (B * P) * fpow sigma A := by
+  have h18 := finite_volume_z_nonzero_and_ratio_uniform volSize sub Z R M rho Δ
+    hR hM hrho hsmall hkp hEmpty hNonEmpty hStepRem hEqSize hPinning (volSize Vfull)
+  have hZne : Z Vfull ≠ 0 := h18.1 Vfull (Nat.le_refl _)
+  have hZpos : 0 < absF (Z Vfull) := absF_pos_of_ne_zero hZne
   have hR0 : 0 ≤ R := by have := OrderedRing.zero_lt_one (R := F); grind
-  have hden : 0 < 1 - M * u := by grind
-  have hS0 : 0 ≤ pinnedGasS M u := div_nonneg_of_nonneg_pos hu hden
-  have hZpos : 0 < absF ZV := absF_pos_of_ne_zero hZne
-  have hcoeff0 : 0 ≤ Nc_val * fpow R (B * P) * fpow sigma A := by
+  have hR1 : 1 ≤ R := by grind
+  have h19 := pinned_gas_product_bound (F := F) hu hMu hcardPC
+  have hTermBound : ∀ s0 ∈ pinSets,
+      absF (pinInt s0) * absF (Z (farVol s0)) ≤
+        (Nc_val * fpow R (B * P) * fpow sigma A * absF (Z Vfull)) * fpow u (pinSize s0) := by
+    intro s0 hs0
+    obtain ⟨hsub, hleV, hforb⟩ := hFarSub s0 hs0
+    obtain ⟨hSurv, hKill⟩ := hDichotomy s0 hs0
+    by_cases hAs : A ≤ pinSize s0
+    · have hInt : absF (pinInt s0) ≤ Nc_val * fpow rho (pinSize s0) := hSurv hAs
+      have hZfar1 : absF (Z (farVol s0)) ≤
+          fpow R (volSize Vfull - volSize (farVol s0)) * absF (Z Vfull) :=
+        h18.2 Vfull (farVol s0) hsub hleV (Nat.le_refl _)
+      have hRforb : fpow R (volSize Vfull - volSize (farVol s0)) ≤ fpow R (B * P + Δ * pinSize s0) :=
+        (fpow_order_properties hR0 (by grind : R ≤ R)).2.2 hR1 hforb
+      have hZfar2 : absF (Z (farVol s0)) ≤ fpow R (B * P + Δ * pinSize s0) * absF (Z Vfull) := by
+        have := OrderedRing.mul_le_mul_of_nonneg_right hRforb (absF_nonneg (Z Vfull))
+        grind
+      have hprod1 : absF (pinInt s0) * absF (Z (farVol s0)) ≤
+          (Nc_val * fpow rho (pinSize s0)) * (fpow R (B * P + Δ * pinSize s0) * absF (Z Vfull)) := by
+        have ha := OrderedRing.mul_le_mul_of_nonneg_right hInt (absF_nonneg (Z (farVol s0)))
+        have hb := OrderedRing.mul_le_mul_of_nonneg_left hZfar2 (by
+          have := OrderedRing.mul_le_mul_of_nonneg_left (fpow_nonneg hrho (pinSize s0)) hNc; grind : 0 ≤ Nc_val * fpow rho (pinSize s0))
+        grind
+      have hpow_rew : fpow rho (pinSize s0) * fpow R (B * P + Δ * pinSize s0) =
+          fpow R (B * P) * fpow (rho * fpow R Δ) (pinSize s0) := by
+        rw [fpow_add R (B * P) (Δ * pinSize s0), fpow_mul_exp R Δ (pinSize s0), fpow_mul_distrib rho (fpow R Δ) (pinSize s0)]
+        grind
+      have h20 : fpow (rho * fpow R Δ) (pinSize s0) ≤ fpow sigma A * fpow u (pinSize s0) :=
+        pinned_term_area_split hrho hR1 hsigma0 hsigma1 hu hsplit hAs
+      have hpref0 : 0 ≤ Nc_val * fpow R (B * P) * absF (Z Vfull) := by
+        have h1 : 0 ≤ Nc_val * fpow R (B * P) := by
+          have := OrderedRing.mul_le_mul_of_nonneg_left (fpow_nonneg hR0 (B * P)) hNc; grind
+        have := OrderedRing.mul_le_mul_of_nonneg_right h1 (absF_nonneg (Z Vfull)); grind
+      have hscaled := OrderedRing.mul_le_mul_of_nonneg_left h20 hpref0
+      have hrew1 : (Nc_val * fpow rho (pinSize s0)) * (fpow R (B * P + Δ * pinSize s0) * absF (Z Vfull)) =
+          (Nc_val * fpow R (B * P) * absF (Z Vfull)) * fpow (rho * fpow R Δ) (pinSize s0) := by
+        have : (Nc_val * fpow rho (pinSize s0)) * (fpow R (B * P + Δ * pinSize s0) * absF (Z Vfull)) =
+            Nc_val * (fpow rho (pinSize s0) * fpow R (B * P + Δ * pinSize s0)) * absF (Z Vfull) := by grind
+        rw [this, hpow_rew]; grind
+      grind
+    · have h0 : absF (pinInt s0) = 0 := hKill hAs
+      rw [h0]
+      have hcoeff0 : 0 ≤ (Nc_val * fpow R (B * P) * fpow sigma A * absF (Z Vfull)) * fpow u (pinSize s0) := by
+        have h1 : 0 ≤ Nc_val * fpow R (B * P) := by
+          have := OrderedRing.mul_le_mul_of_nonneg_left (fpow_nonneg hR0 (B * P)) hNc; grind
+        have h2 : 0 ≤ Nc_val * fpow R (B * P) * fpow sigma A := by
+          have := OrderedRing.mul_le_mul_of_nonneg_left (fpow_nonneg hsigma0 A) h1; grind
+        have h3 : 0 ≤ Nc_val * fpow R (B * P) * fpow sigma A * absF (Z Vfull) := by
+          have := OrderedRing.mul_le_mul_of_nonneg_right h2 (absF_nonneg (Z Vfull)); grind
+        have := OrderedRing.mul_le_mul_of_nonneg_left (fpow_nonneg hu (pinSize s0)) h3; grind
+      grind
+  have hSumLe := listSum_le_listSum
+    (fun s0 => absF (pinInt s0) * absF (Z (farVol s0)))
+    (fun s0 => (Nc_val * fpow R (B * P) * fpow sigma A * absF (Z Vfull)) * fpow u (pinSize s0))
+    pinSets hTermBound
+  have hFactorOut :
+      listSum (pinSets.map (fun s0 => (Nc_val * fpow R (B * P) * fpow sigma A * absF (Z Vfull)) * fpow u (pinSize s0))) =
+      (Nc_val * fpow R (B * P) * fpow sigma A * absF (Z Vfull)) *
+        listSum (pinSets.map (fun s0 => fpow u (pinSize s0))) := by
+    have hmap : pinSets.map (fun s0 => (Nc_val * fpow R (B * P) * fpow sigma A * absF (Z Vfull)) * fpow u (pinSize s0)) =
+        (pinSets.map (fun s0 => fpow u (pinSize s0))).map
+          (fun x => (Nc_val * fpow R (B * P) * fpow sigma A * absF (Z Vfull)) * x) :=
+      (List.map_map).symm
+    rw [hmap, listSum_mul_left]
+  have hPinnedAll : listSum (pinSets.map (fun s0 => fpow u (pinSize s0))) ≤
+      fpow (1 + pinnedGasS M u) (B * P) := by
+    have := h19.2; grind
+  have hC0 : 0 ≤ Nc_val * fpow R (B * P) * fpow sigma A * absF (Z Vfull) := by
     have h1 : 0 ≤ Nc_val * fpow R (B * P) := by
       have := OrderedRing.mul_le_mul_of_nonneg_left (fpow_nonneg hR0 (B * P)) hNc; grind
-    have := OrderedRing.mul_le_mul_of_nonneg_left (fpow_nonneg hsigma0 A) h1; grind
-  have hstep1 : Nc_val * fpow R (B * P) * fpow sigma A * pinnedGasVal ≤
-      Nc_val * fpow R (B * P) * fpow sigma A * fpow (1 + pinnedGasS M u) (B * P) :=
-    OrderedRing.mul_le_mul_of_nonneg_left hPinnedBound hcoeff0
-  have hstep2 := OrderedRing.mul_le_mul_of_nonneg_right hstep1 (by grind : 0 ≤ absF ZV)
-  have hmain : absF NC ≤ Nc_val * fpow (R * (1 + pinnedGasS M u)) (B * P) * fpow sigma A * absF ZV := by
+    have h2 : 0 ≤ Nc_val * fpow R (B * P) * fpow sigma A := by
+      have := OrderedRing.mul_le_mul_of_nonneg_left (fpow_nonneg hsigma0 A) h1; grind
+    have := OrderedRing.mul_le_mul_of_nonneg_right h2 (absF_nonneg (Z Vfull)); grind
+  have hstep := OrderedRing.mul_le_mul_of_nonneg_left hPinnedAll hC0
+  have hmain : absF NC ≤ Nc_val * fpow (R * (1 + pinnedGasS M u)) (B * P) * fpow sigma A * absF (Z Vfull) := by
     rw [fpow_mul_distrib]
     grind
-  refine ⟨hmain, div_le_of_le_mul_pos hZpos hmain⟩
+  exact ⟨hZne, div_le_of_le_mul_pos hZpos hmain⟩
 
-/-- Theorem 22: Symmetric specialization u = sigma recovering the v1 rho*R^Delta <= sigma^2 form. -/
+/-- Theorem 22: Symmetric specialization u = sigma of Theorem 21 recovering the v1 rho*R^Delta <= sigma^2 form end-to-end. -/
 theorem volume_uniform_wilson_area_law_symmetric
-    {Nc_val rho R M sigma NC ZV pinnedGasVal : F} {B P A : Nat}
-    (hNc : 0 ≤ Nc_val) (hR : 1 ≤ R) (hsigma0 : 0 ≤ sigma) (hMs : M * sigma < 1)
-    (hZne : ZV ≠ 0)
-    (hFactorBound : absF NC ≤ Nc_val * fpow R (B * P) * fpow sigma A * pinnedGasVal * absF ZV)
-    (hPinnedBound : pinnedGasVal ≤ fpow (1 + pinnedGasS M sigma) (B * P)) :
-    absF NC / absF ZV ≤ Nc_val * fpow (R * (1 + pinnedGasS M sigma)) (B * P) * fpow sigma A :=
-  (volume_uniform_wilson_area_law_decoupled (rho := rho) hNc hR hsigma0 hsigma0 hMs hZne hFactorBound hPinnedBound).2
+    {Vol Pin : Type} (volSize : Vol → Nat) (sub : Vol → Vol → Prop) (Z : Vol → F)
+    (Vfull : Vol) (pinSets : List Pin) (pinSize : Pin → Nat) (farVol : Pin → Vol) (pinInt : Pin → F)
+    {Nc_val rho R M sigma NC : F} {cardPC B Δ P A : Nat}
+    (hNc : 0 ≤ Nc_val) (hR : 1 < R) (hM : 0 ≤ M) (hrho : 0 ≤ rho)
+    (hsigma0 : 0 ≤ sigma) (hsigma1 : sigma ≤ 1) (hMs : M * sigma < 1)
+    (hsmall : M * (rho * fpow R Δ) < 1)
+    (hkp : (rho * fpow R Δ) / (1 - M * (rho * fpow R Δ)) ≤ R - 1)
+    (hsplit : rho * fpow R Δ ≤ sigma * sigma)
+    (hcardPC : cardPC ≤ B * P)
+    (hEmpty : ∀ V, volSize V = 0 → Z V = 1)
+    (hNonEmpty : ∀ V, 0 < volSize V → ∃ Vrem, sub Vrem V ∧ volSize Vrem + 1 = volSize V)
+    (hStepRem : ∀ U W, sub W U → volSize W < volSize U →
+      ∃ U', sub W U' ∧ sub U' U ∧ volSize U' + 1 = volSize U)
+    (hEqSize : ∀ U W, sub W U → volSize W = volSize U → Z W = Z U)
+    (hPinning : ∀ V Vrem, 0 < volSize V → sub Vrem V → volSize Vrem + 1 = volSize V →
+      (∀ U, volSize U < volSize V → Z U ≠ 0) →
+      (∀ U W, sub W U → volSize W ≤ volSize U → volSize U < volSize V →
+        absF (Z W) ≤ fpow R (volSize U - volSize W) * absF (Z U)) →
+      absF (Z V - Z Vrem) ≤
+        (1 / R) * polymerSum M (rho * fpow R Δ) (volSize V) * absF (Z Vrem))
+    (hLoopTag : absF NC ≤ listSum (pinSets.map (fun s0 => absF (pinInt s0) * absF (Z (farVol s0)))))
+    (hDichotomy : ∀ s0 ∈ pinSets,
+      (A ≤ pinSize s0 → absF (pinInt s0) ≤ Nc_val * fpow rho (pinSize s0)) ∧
+      (¬ A ≤ pinSize s0 → absF (pinInt s0) = 0))
+    (hFarSub : ∀ s0 ∈ pinSets,
+      sub (farVol s0) Vfull ∧ volSize (farVol s0) ≤ volSize Vfull ∧
+      volSize Vfull - volSize (farVol s0) ≤ B * P + Δ * pinSize s0)
+    (hPinnedGas : listSum (pinSets.map (fun s0 => fpow sigma (pinSize s0))) ≤ fpow (1 + pinnedGasS M sigma) cardPC) :
+    Z Vfull ≠ 0 ∧
+    absF NC / absF (Z Vfull) ≤ Nc_val * fpow (R * (1 + pinnedGasS M sigma)) (B * P) * fpow sigma A :=
+  volume_uniform_wilson_area_law_decoupled volSize sub Z Vfull pinSets pinSize farVol pinInt
+    hNc hR hM hrho hsigma0 hsigma1 hsigma0 hMs hsmall hkp hsplit hcardPC
+    hEmpty hNonEmpty hStepRem hEqSize hPinning hLoopTag hDichotomy hFarSub hPinnedGas
 
 /-- Theorem 23: Manifest geometric/exponential area decay on any loop family with P <= alpha * A. -/
 theorem area_law_to_manifest_decay
